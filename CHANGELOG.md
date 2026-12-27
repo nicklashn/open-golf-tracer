@@ -7,6 +7,8 @@ changes under **Unreleased**.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-27
+
 ### Added
 - **Look at the swing** (beta): your body and the path of your hands on the shot's own video, stepped
   through eight positions from address to finish, in slow motion, and next to another of your shots.
@@ -165,7 +167,8 @@ changes under **Unreleased**.
 - First Windows installer for non-technical users: per-user install, no admin rights, English and
   Danish wizard, `data\` kept across updates.
 
-[Unreleased]: https://github.com/nicklashn/open-golf-tracer/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/nicklashn/open-golf-tracer/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/nicklashn/open-golf-tracer/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/nicklashn/open-golf-tracer/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/nicklashn/open-golf-tracer/compare/v0.5.4...v0.6.0
 [0.5.4]: https://github.com/nicklashn/open-golf-tracer/compare/v0.5.3...v0.5.4
