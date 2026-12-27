@@ -1,9 +1,31 @@
 # Contributing
 
-Thanks for helping! Bug reports, test clips and pull requests are welcome. See the README for
-setup and `npm run check` / `npm run test:py` for the checks a pull request must pass. Add
+Thanks for helping! Bug reports, test clips and pull requests are welcome. See
+[docs/install.md](docs/install.md) for setup and `npm run check` / `npm run test:py` for the checks a pull request must pass. Add
 user-visible changes to [CHANGELOG.md](CHANGELOG.md) under *Unreleased*. Bug reports: attach the
 diagnostics file (Settings → About → *Save diagnostics*). Security problems: [SECURITY.md](SECURITY.md).
+
+## Development
+
+```
+npm run dev          # API :8000, worker, exporter and web :3000 with hot reload
+npm run check        # eslint + prettier + tsc + vitest
+npm run test:py      # pytest (lint: .venv/bin/ruff check . && .venv/bin/pyright)
+npx playwright test  # parity + e2e (needs the app running on :3000)
+```
+
+| Command | Purpose |
+|---|---|
+| `npm run autovideo -- <folder\|files> [--preference "…"] [--kind youtube\|highlight\|shorts] [--answers answers.json] [--yes] [--export youtube1080]` | "Make video for me" from the command line: uploads, waits for analysis, asks the questions (or `--yes` = default answers), makes the video and can export and download it. Needs the app running. |
+| `npm run demo` | Draws the sample video and analyses it |
+| `npm run brand` | Favicon, app icons and manifest from the vector sources |
+| `npm run gen:schema` | JSON Schema from the zod schema (used by the API for validation) |
+| `python scripts/make_static_fonts.py` | Static font versions for the renderer |
+
+Python tests: `.venv/Scripts/python -m pytest` (slow tests with real video decoding: `-m slow`).
+Put your own test videos in `videos/` – they are not committed.
+
+How the parts fit together: [docs/architecture.md](docs/architecture.md) (in Danish for now).
 
 ## Python packages
 

@@ -167,7 +167,7 @@ valideres den med ffprobe (format, varighed, størrelse mod serverens grænser) 
   projekter, medier og eksporter stadig virker. Det er den tidligst oprettede bruger i databasen
   (en ældre database beholder dermed sine projekter); findes ingen, oprettes den ved første kald.
 - Adgangskontrol er netværket: web og API lytter kun på 127.0.0.1, medmindre `LISTEN_HOST`
-  åbner web-appen (se README, "Use it from another device"). API'et afviser skrivende forespørgsler fra
+  åbner web-appen (se install.md, "Use it from another device"). API'et afviser skrivende forespørgsler fra
   andre websider (`Sec-Fetch-Site`/`Origin`, `main.py`). `/api/internal` kræver `INTERNAL_TOKEN`.
 - Alle funktioner er med. De eneste grænser er største upload og længste video
   (`MAX_UPLOAD_BYTES`, `MAX_VIDEO_SECONDS` i `.env`); de håndhæves af API'et.
