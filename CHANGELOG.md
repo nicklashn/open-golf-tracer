@@ -7,6 +7,8 @@ changes under **Unreleased**.
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-27
+
 ### Added
 - Each shot in the list has a play button: it plays the shot from just before the strike.
 
