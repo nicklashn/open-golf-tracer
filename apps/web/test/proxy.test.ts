@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server';
 import { afterEach, describe, expect, it } from 'vitest';
-import { middleware } from '../src/middleware';
+import { proxy } from '../src/proxy';
 
-const rewriteOf = (url: string) => middleware(new NextRequest(url)).headers.get('x-middleware-rewrite');
+const rewriteOf = (url: string) => proxy(new NextRequest(url)).headers.get('x-middleware-rewrite');
 
 describe('the /api proxy when the API runs on another port', () => {
   afterEach(() => {

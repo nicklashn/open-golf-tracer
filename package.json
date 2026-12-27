@@ -32,23 +32,23 @@
     "lock:py": "node scripts/lock-python.mjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.5",
-    "@playwright/test": "1.64",
-    "@types/node": "^22.20.5",
+    "@playwright/test": "1.66",
+    "@types/node": "^24.0.0",
     "eslint": "^9.39.5",
-    "globals": "^17.13.0",
-    "happy-dom": "^20.14.5",
-    "prettier": "^3.9.10",
-    "tsx": "^4.23.15",
+    "globals": "^17.15.0",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.71.2",
-    "vitest": "^4.1.11"
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.0.4"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
-    "sharp@0.35.5": true,
-    "@tailwindcss/oxide@4.3.3": true,
+    "sharp@0.35.6": true,
+    "@tailwindcss/oxide@4.3.5": true,
     "unrs-resolver@1.12.2": true
   },
   "type": "module"
