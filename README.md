@@ -4,9 +4,9 @@
 itself and draws the ball flight on it, like on TV. No subscription, no account, no watermark – and
 your videos never leave your PC.
 
-![The built-in sample video with a tracer and shot numbers](docs/hero.jpg)
+<p align="center"><img src="docs/demo.gif" width="380" alt="A golfer hits an iron shot; the app draws the ball flight and shows it on a map of the hole"></p>
 
-*The built-in sample video. Try it yourself with one click after installing.*
+<p align="center"><em>A real clip from the course, traced and exported with the app.</em></p>
 
 ## Download
 
