@@ -485,6 +485,8 @@ const da = {
     reset: 'Nulstil til auto',
     retrack: 'Spor igen',
     retracking: 'Sporer …',
+    play: 'Afspil slaget',
+    playName: 'Afspil {name}',
     delete: 'Slet slag',
     shortShot: 'Kort slag',
     putt: 'Putt',
@@ -523,6 +525,7 @@ const da = {
     },
   },
   swing: {
+    section: 'Sving',
     open: 'Se svinget',
     title: 'Se svinget',
     hint: 'Din krop og hændernes bane, position for position.',

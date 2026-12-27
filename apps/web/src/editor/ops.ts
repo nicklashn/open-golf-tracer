@@ -99,6 +99,11 @@ export function jumpToShot(shot: Shot): boolean {
   return true;
 }
 
+/** Plays a shot from just before its launch. */
+export function playShot(shot: Shot): void {
+  if (jumpToShot(shot)) E().setPlaying(true);
+}
+
 /** Moves the playhead to `t` and the timeline to the playhead; playing goes on from there. */
 export function seekTo(t: number): void {
   const s = E();

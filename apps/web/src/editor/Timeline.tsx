@@ -290,6 +290,16 @@ export function Timeline() {
     el.scrollLeft = Math.max(0, a.t * zoom - x);
   }, [zoom]);
 
+  // A new project opens with as much of it in the window as can still be read: a single clip whole.
+  const projectId = useEditor((s) => s.projectId);
+  useLayoutEffect(() => {
+    const w = (scroller.current?.clientWidth ?? 0) - LABEL_W - 24;
+    if (w <= 0) return;
+    const { doc: d, time } = S();
+    const z = Math.min(80, Math.max(20, w / Math.max(1, timelineDuration(d))));
+    setZoom(z, { t: time, x: Math.min(time * z, w / 2) });
+  }, [projectId]);
+
   // ctrl/⌘ + wheel zooms around the cursor. Native listener: React's wheel listener is passive,
   // so it cannot stop the browser from zooming the page.
   useEffect(() => {

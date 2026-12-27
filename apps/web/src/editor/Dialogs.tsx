@@ -51,10 +51,13 @@ export function ExportDialog({ open, onOpenChange, onStarted }: { open: boolean;
   const media = primaryMedia(doc);
   const hdrClips = timelineHdr(doc);
 
+  // A phone filmed upright is a vertical video already, also when the format says "original".
+  const own = media ? outputSize(doc.format.aspect, 'original', media) : null;
+  const vertical = doc.format.aspect === '9:16' || (doc.format.aspect === 'original' && !!own && Math.abs(own.width / own.height - 9 / 16) < 0.01);
+
   useEffect(() => {
-    if (open)
-      setPreset(doc.format.aspect === '9:16' ? 'shorts' : doc.format.aspect === '16:9' || doc.format.aspect === 'original' ? 'youtube1080' : 'original');
-  }, [open, doc.format.aspect]);
+    if (open) setPreset(vertical ? 'shorts' : doc.format.aspect === '16:9' || doc.format.aspect === 'original' ? 'youtube1080' : 'original');
+  }, [open, vertical, doc.format.aspect]);
 
   const aspect = preset === 'shorts' ? '9:16' : doc.format.aspect;
   const size = media ? outputSize(aspect, preset, media) : null;
@@ -112,9 +115,7 @@ export function ExportDialog({ open, onOpenChange, onStarted }: { open: boolean;
               </button>
             ))}
           </div>
-          {preset === 'shorts' && doc.format.aspect !== '9:16' ? (
-            <p className="rounded-md bg-surface-sunken p-3 text-[13px] text-fg-muted">{t.exporter.shortsAspect}</p>
-          ) : null}
+          {preset === 'shorts' && !vertical ? <p className="rounded-md bg-surface-sunken p-3 text-[13px] text-fg-muted">{t.exporter.shortsAspect}</p> : null}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <p className="mb-1.5 text-[13px] font-medium">{t.exporter.fps}</p>

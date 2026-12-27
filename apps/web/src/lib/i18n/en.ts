@@ -487,6 +487,8 @@ const en: Dict = {
     reset: 'Reset to auto',
     retrack: 'Track again',
     retracking: 'Tracking …',
+    play: 'Play the shot',
+    playName: 'Play {name}',
     delete: 'Delete shot',
     shortShot: 'Short shot',
     putt: 'Putt',
@@ -525,6 +527,7 @@ const en: Dict = {
     },
   },
   swing: {
+    section: 'Swing',
     open: 'Look at the swing',
     title: 'Look at the swing',
     hint: 'Your body and the path of your hands, position by position.',

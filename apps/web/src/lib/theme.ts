@@ -5,9 +5,12 @@ export function readThemeCookie(v: string | undefined): ThemePref {
   return v === 'light' || v === 'dark' || v === 'system' ? v : 'system';
 }
 
-/** Inline script: resolves "system" before first paint so the app never flashes. */
-export function themeScript(targetId: string, pref: ThemePref): string {
-  return `(function(){var el=document.getElementById(${JSON.stringify(targetId)});if(!el)return;var p=${JSON.stringify(pref)};var d=p==='dark'||(p==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);el.classList.toggle('dark',d);})();`;
+/**
+ * Inline script: resolves "system" before first paint so the app never flashes. The class sits on
+ * <html>, so dialogs, menus and tooltips (rendered at the end of <body>) follow the theme too.
+ */
+export function themeScript(pref: ThemePref): string {
+  return `(function(){var el=document.documentElement;var p=${JSON.stringify(pref)};var d=p==='dark'||(p==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);el.classList.toggle('dark',d);})();`;
 }
 
 export function setThemeCookie(p: ThemePref): void {

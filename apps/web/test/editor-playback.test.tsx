@@ -138,8 +138,11 @@ describe('player', () => {
     const canvas = document.createElement('canvas');
     host.appendChild(canvas);
     document.body.appendChild(host);
+    // The project opened on a shot before the player was there: it starts at the playhead, not at 0.
+    const { clipAt, clipStarts } = await import('@golf/schema');
+    E().setTime(3);
     const p = new PlayerEngine(host, canvas, 'en');
-    const { clipStarts } = await import('@golf/schema');
+    expect(host.querySelector<HTMLVideoElement>('video[data-media="m0"]')!.currentTime).toBeCloseTo(clipAt(E().doc.clips, 3)!.sourceTime);
     const starts = clipStarts(E().doc.clips);
     for (const s of starts) p.seek(s + 1);
     const ids = () => [...host.querySelectorAll('video')].map((v) => v.dataset.media);

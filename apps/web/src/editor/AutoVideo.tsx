@@ -180,8 +180,8 @@ export function AutoVideoDialog({ open, onOpenChange }: { open: boolean; onOpenC
 
   return (
     <Dialog open={open} onOpenChange={(o) => onOpenChange(o)}>
-      <DialogContent title={T.title} description={T.lead} wide className="max-w-2xl" closeLabel={t.common.close}>
-        <div data-testid="auto-video" className="flex flex-col gap-5">
+      <DialogContent title={T.title} description={T.lead} wide className="max-w-2xl pb-0" closeLabel={t.common.close}>
+        <div data-testid="auto-video" className={cn('flex flex-col gap-5', job && job.status !== 'canceled' && 'pb-6')}>
           {!job || job.status === 'canceled' ? (
             <>
               <KindPicker value={kind} onChange={setKind} />
@@ -207,7 +207,8 @@ export function AutoVideoDialog({ open, onOpenChange }: { open: boolean; onOpenC
                   {error}
                 </p>
               ) : null}
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              {/* Always in view: with many clips the dialog scrolls, and this is the button people came for. */}
+              <div className="sticky bottom-0 -mx-6 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface-raised px-6 py-4">
                 <p className="text-[12px] text-fg-muted">{T.footer}</p>
                 <Button variant="primary" onClick={() => void start()} loading={busy} data-testid="auto-start" disabled={!shotCount}>
                   <Sparkles />

@@ -86,7 +86,10 @@ export function Editor({ projectId }: { projectId: string }) {
         analysis: { running: !!an, progress: an?.progress ?? 0, message: an?.message ?? '', mediaId: an?.mediaId ?? null },
         ingesting: Object.fromEntries(p.processing.filter((j) => j.kind === 'ingest' && j.mediaId).map((j) => [j.mediaId!, j.progress])),
       });
-      if (doc.shots[0]) useEditor.getState().select({ kind: 'shot', id: doc.shots[0].id });
+      // Open on the first shot, cued up just before the swing, not on the empty grass before it.
+      const first = doc.shots.find((s) => s.visible && ops.shotCueTime(doc, s) != null);
+      if (first) ops.jumpToShot(first);
+      else if (doc.shots[0]) useEditor.getState().select({ kind: 'shot', id: doc.shots[0].id });
       setFailures({});
       setExports([]);
       setState('ready');
@@ -136,6 +139,14 @@ export function Editor({ projectId }: { projectId: string }) {
     },
     [t, f],
   );
+
+  // The editor is always dark, and so are the dialogs and menus it opens (they sit outside it in the page).
+  useEffect(() => {
+    document.documentElement.dataset.theme = 'dark';
+    return () => {
+      delete document.documentElement.dataset.theme;
+    };
+  }, []);
 
   useEffect(() => {
     if (state === 'ready' && me && !me.onboardingDone) setOnboarding(true);
