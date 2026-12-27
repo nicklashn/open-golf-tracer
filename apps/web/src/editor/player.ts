@@ -77,6 +77,8 @@ export class PlayerEngine {
     void loadRendererFonts().then(() => this.invalidate());
     this.loop = this.loop.bind(this);
     this.raf = requestAnimationFrame(this.loop);
+    // The playhead may already stand somewhere (a project opens on its first shot; the layout changed).
+    if (useEditor.getState().time > 0) this.seek(useEditor.getState().time);
   }
 
   destroy(): void {

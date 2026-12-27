@@ -41,6 +41,13 @@ On **macOS or Linux** you [run it from source](docs/install.md).
 
 [All features](docs/features.md) · [Command line](docs/command-line.md)
 
+## Look at the swing
+
+<p align="center"><img src="docs/swing.gif" width="340" alt="A slow-motion golf swing with the golfer's body drawn as lines, the path of the hands in blue going back and in orange coming down"></p>
+
+Step through eight positions from address to finish, in slow motion, and put two of your own swings side
+by side. It shows, it does not judge – and it runs on your PC.
+
 ## AI is optional, and it is your own
 
 The tracer does not need AI. *Make a video for me* can use a model to plan the cut and write the

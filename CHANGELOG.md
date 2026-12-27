@@ -7,6 +7,27 @@ changes under **Unreleased**.
 
 ## [Unreleased]
 
+### Added
+- Each shot in the list has a play button: it plays the shot from just before the strike.
+
+### Changed
+- A project opens on its first shot, with the shot selected, instead of on the first frame of the video, and a single
+  clip is whole in the timeline.
+- *Look at the swing* has its own section in the shot panel. Its window shows the video beside numbered positions, so
+  everything fits on a laptop screen.
+- The shot panel is calmer: the main tools side by side, the rarely used ones smaller, delete by the name.
+- *Make a video for me*: the button that starts it stays in view when there are many clips.
+- Export suggests Shorts / Reels / TikTok for a video filmed upright.
+
+### Fixed
+- Dialogs, menus and tooltips were white in the dark theme.
+- A sound while filming the empty course could become a shot. With nobody in the picture, no ball seen leaving and a
+  path that does not fly like a ball, it is now hidden (it can still be shown by hand).
+- Taking the ball out of the hole across the green could become a full shot. It is now hidden.
+- What first shows up more than a second after the strike is no longer taken for the ball (it once followed the
+  golfer's hair as they walked up to the camera).
+- Enter on a button inside a shot's row jumped to the shot instead of pressing the button.
+
 ## [0.7.0] - 2026-12-27
 
 ### Added

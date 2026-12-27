@@ -12,6 +12,7 @@ import {
   Map as MapIcon,
   MapPin,
   Music,
+  Play,
   Plus,
   Shapes,
   Type,
@@ -220,7 +221,7 @@ function FailedAnalyses() {
 function ShortsButton() {
   const { t } = useI18n();
   return (
-    <Button variant="primary" size="sm" onClick={() => useEditor.setState({ makeOpen: true })} data-testid="shots-make">
+    <Button variant="secondary" size="sm" onClick={() => useEditor.setState({ makeOpen: true })} data-testid="shots-make">
       <Sparkles />
       {t.auto.open}
     </Button>
@@ -264,7 +265,12 @@ function ShotRow({
         aria-pressed={selected}
         data-shot={shot.id}
         onClick={() => ops.jumpToShot(shot)}
-        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), ops.jumpToShot(shot))}
+        onKeyDown={(e) => {
+          // Not from the buttons inside the row: Enter on them is theirs.
+          if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+          e.preventDefault();
+          ops.jumpToShot(shot);
+        }}
         className={cn(
           'group flex cursor-pointer items-center gap-2.5 rounded-md border px-2.5 py-2 text-left transition-colors',
           selected ? 'border-red-500/70 bg-red-500/10' : 'border-transparent hover:bg-surface-sunken',
@@ -309,6 +315,22 @@ function ShotRow({
             </Tooltip>
           ) : null}
         </div>
+        <Tooltip label={t.shots.play}>
+          <button
+            type="button"
+            className={cn(
+              'rounded-sm p-1 text-fg-muted hover:text-fg focus-visible:opacity-100 group-hover:opacity-100',
+              selected ? 'opacity-100' : 'opacity-0',
+            )}
+            aria-label={f(t.shots.playName, { name: shotName(shot, n, t) })}
+            onClick={(e) => {
+              e.stopPropagation();
+              ops.playShot(shot);
+            }}
+          >
+            <Play className="size-4 fill-current" />
+          </button>
+        </Tooltip>
         <button
           type="button"
           className="rounded-sm p-1 text-fg-subtle opacity-0 hover:text-fg focus-visible:opacity-100 group-hover:opacity-100 aria-[pressed=false]:opacity-100"

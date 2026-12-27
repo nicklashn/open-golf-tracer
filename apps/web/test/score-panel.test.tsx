@@ -208,6 +208,15 @@ describe('showing a shot', () => {
     act(() => E().setPlaying(false));
   });
 
+  it('plays a shot from just before its launch', () => {
+    const doc = round();
+    ops.playShot(doc.shots[1]);
+    expect(E().playing).toBe(true);
+    expect(E().time).toBeCloseTo(30 + 5 - ops.SHOT_LEAD_S);
+    expect(E().selection).toEqual({ kind: 'shot', id: doc.shots[1].id });
+    act(() => E().setPlaying(false));
+  });
+
   it('says so when the shot is not on the timeline, and puts it back', () => {
     const doc = load(
       [media('a', 0, 0, null), media('b', 5, 0, null)],

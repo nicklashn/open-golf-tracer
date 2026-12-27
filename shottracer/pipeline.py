@@ -103,6 +103,7 @@ class ShotAnalysis:
     warnings: list[str] = field(default_factory=list)
     codes: list[tuple[str, str]] = field(default_factory=list)   # (code, detail) for the editor
     verdict: str | None = None
+    golfer: bool = True             # somebody stood in the picture around the strike
 
     @property
     def stats(self) -> dict:
@@ -460,6 +461,14 @@ def _shot_doc(info: VideoInfo, sh: ShotAnalysis, n: int, opt: Options) -> dict:
     if visible and conf < WEAK_SHOT_CONF and not ("sound" in sh.impact.method or "ball" in sh.impact.method):
         # Found only because the golfer stopped moving – no strike heard, no ball seen leaving –
         # and the flight is doubtful too: usually putts or practice strokes. Hidden.
+        visible = False
+    if visible and not sh.golfer and sh.flight.rms_px > sh.tol and "ball" not in sh.impact.method:
+        # A click was heard while nobody was in the picture (a look around the course): no ball was
+        # seen leaving, and what was followed does not fly like one. Hidden.
+        visible = False
+    if visible and not sh.golfer and sh.track is None and "sound" not in sh.impact.method:
+        # A ball disappeared far from the camera, nothing was heard and nothing flew: picked up, or
+        # taken out of the hole. Hidden.
         visible = False
     if conf < 0.6 and not any(c == "low_confidence" for c, _ in codes):
         codes.insert(0, ("low_confidence", ""))
@@ -878,7 +887,7 @@ def _track_and_fit(info: VideoInfo, det: BallDetector, impact: Impact, ball: Bal
             break
         start = anchor or _extrapolate_start(tr)
         fl = _fit(tr, start, cx, cy, max(wa, ha), fps_a, sigma, opt.carry, opt.club)
-        verdict = _implausible(fl, tol)
+        verdict = _doubt(tr, fl, tol)
         _log(f"track {attempt + 1}: {len(tr)} points, rms {fl.rms_px:.2f} px" + (f" - rejected ({verdict})" if verdict else ""))
         if track is None:
             track, flight = tr, fl            # keep the first as a last resort
@@ -893,7 +902,7 @@ def _track_and_fit(info: VideoInfo, det: BallDetector, impact: Impact, ball: Bal
         codes.append(("start_extrapolated", ""))
     if anchor is None:
         raise RuntimeError("Neither the ball at address nor the ball in flight was found. Try --ball X,Y.")
-    verdict = _implausible(flight, tol) if flight is not None else None
+    verdict = _doubt(track, flight, tol) if flight is not None else None
     if verdict:
         warnings.append(f"The track does not look like a normal shot ({verdict}).")
         codes.append(("implausible", verdict))
@@ -933,7 +942,7 @@ def _track_and_fit(info: VideoInfo, det: BallDetector, impact: Impact, ball: Bal
         warnings.append(f"The given carry ({opt.carry:.0f} m) does not fit the track well; the best guess is {stats['carry_m']:.0f} m.")
         codes.append(("carry_mismatch", f"{stats['carry_m']:.0f}"))
     return ShotAnalysis(impact, ball, track, flight, anchor, sa, (wa, ha), fps_a, tol, cands, color_at_impact,
-                        warnings, codes, verdict)
+                        warnings, codes, verdict, golfer=bool(people))
 
 
 def _write_debug(dst, img, cands, track, anchor, flight, impact, ball, stats, warnings, tol):
@@ -987,6 +996,18 @@ def _fit(track: Track, anchor, cx, cy, long_side, fps_a, sigma, carry=None, club
         if 4 <= keep.sum() < len(keep):
             flight = fit_flight(track.t[keep], track.u[keep], track.v[keep], anchor, cx, cy, long_side, fps_a, sigma, carry, club)
     return flight
+
+
+# A ball that was struck is seen at once; what first shows up this long after is something else.
+LATEST_FIRST_SIGHT_S = 1.0
+
+
+def _doubt(track: Track, flight: Flight, tol: float) -> str | None:
+    """Why this track is not the ball: seen too late (the golfer's hair as they walk up to the
+    camera), or a flight no golf ball makes."""
+    if len(track) and track.t[0] > LATEST_FIRST_SIGHT_S:
+        return f"first seen {track.t[0]:.1f} s after the strike"
+    return _implausible(flight, tol)
 
 
 def _implausible(flight: Flight, tol: float) -> str | None:

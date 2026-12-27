@@ -199,7 +199,7 @@ function SwingVideo({
   return (
     <figure className="min-w-0 flex-1">
       <div className="relative mx-auto w-fit overflow-hidden rounded-md bg-black">
-        <video ref={video} src={src} muted playsInline preload="auto" crossOrigin="anonymous" className="block max-h-[56vh] max-w-full" />
+        <video ref={video} src={src} muted playsInline preload="auto" crossOrigin="anonymous" className="block max-h-[62vh] max-w-full" />
         <canvas ref={canvas} className="pointer-events-none absolute inset-0 size-full" aria-hidden />
         {'progress' in state ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/60 p-4 text-center text-sm text-white" role="status">
@@ -253,12 +253,13 @@ export function SwingDialog({ shot, open, onOpenChange }: { shot: Shot; open: bo
     if (shot.swing) inVideo(true, { body: control.body, path: control.path, ...c });
   };
   const stop = useCallback(() => setControl((old) => ({ ...old, playing: false })), []);
+  const goTo = (position: number) => setControl((old) => ({ ...old, playing: false, jump: { position, n: old.jump.n + 1 } }));
   const nameOf = (s: Shot) => f(t.shots.shot, { n: shots.indexOf(s) + 1 });
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={other ? 'max-w-5xl' : 'max-w-2xl'}
+        className={other ? 'max-w-5xl' : 'max-w-3xl'}
         closeLabel={t.common.close}
         title={
           <>
@@ -267,65 +268,72 @@ export function SwingDialog({ shot, open, onOpenChange }: { shot: Shot; open: bo
         }
         description={T.hint}
       >
-        <div className="flex gap-4">
-          <SwingVideo key={keyOf(shot)} shot={shot} name={nameOf(shot)} control={control} onPosition={setAt} onEnd={stop} onSwing={setSwing} />
-          {other ? <SwingVideo key={keyOf(other)} shot={other} name={nameOf(other)} control={control} /> : null}
-        </div>
-        <div className="mt-4 grid grid-cols-4 gap-1.5 sm:grid-cols-8" role="group" aria-label={T.positions}>
-          {POSITIONS.map((p, i) => (
-            <button
-              key={p}
-              type="button"
-              aria-pressed={at === i}
-              onClick={() => setControl((old) => ({ ...old, playing: false, jump: { position: i, n: old.jump.n + 1 } }))}
-              className="rounded-sm border border-border px-1 py-1.5 text-[12px] leading-tight hover:bg-surface-sunken aria-pressed:border-accent aria-pressed:bg-surface-sunken"
-            >
-              <b className="block">P{i + 1}</b>
-              {T.position[p]}
-            </button>
-          ))}
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
-          <Button size="sm" onClick={() => set({ playing: !control.playing })}>
-            {control.playing ? <Pause /> : <Play />}
-            {control.playing ? T.pause : T.play}
-          </Button>
-          <Segmented
-            label={T.speed}
-            size="sm"
-            value={control.speed}
-            onChange={(speed) => set({ speed })}
-            options={[
-              { value: '1', label: '1×' },
-              { value: '0.5', label: '½×' },
-              { value: '0.25', label: '¼×' },
-              { value: '0.1', label: '⅒×' },
-            ]}
-          />
-          <label className="flex items-center gap-2 text-[13px]">
-            <Switch checked={control.body} onChange={(body) => show({ body })} label={T.body} />
-            {T.body}
-          </label>
-          <label className="flex items-center gap-2 text-[13px]">
-            <Switch checked={control.path} onChange={(path) => show({ path })} label={T.path} />
-            {T.path}
-          </label>
-          <label className="flex items-center gap-2 text-[13px]" title={T.inVideoHint}>
-            <Switch checked={!!shot.swing} disabled={!swing || !(control.body || control.path)} onChange={(on) => inVideo(on)} label={T.inVideo} />
-            {T.inVideo}
-          </label>
-          {others.length ? (
-            <Select
-              label={T.compare}
-              size="sm"
-              value={otherId || 'none'}
-              onChange={(v) => {
-                setOtherId(v === 'none' ? '' : v);
-                setControl((old) => ({ ...old, playing: false, jump: { position: 0, n: old.jump.n + 1 } }));
-              }}
-              options={[{ value: 'none', label: T.compareNone }, ...others.map((s) => ({ value: s.id, label: nameOf(s) }))]}
-            />
-          ) : null}
+        <div className="flex flex-col gap-5 md:flex-row">
+          <div className="flex min-w-0 flex-1 gap-4">
+            <SwingVideo key={keyOf(shot)} shot={shot} name={nameOf(shot)} control={control} onPosition={setAt} onEnd={stop} onSwing={setSwing} />
+            {other ? <SwingVideo key={keyOf(other)} shot={other} name={nameOf(other)} control={control} /> : null}
+          </div>
+          <div className="flex shrink-0 flex-col gap-4 md:w-60">
+            <div className="flex gap-2 md:flex-col">
+              <Button variant="primary" size="sm" disabled={!swing} onClick={() => set({ playing: !control.playing })}>
+                {control.playing ? <Pause /> : <Play />}
+                {control.playing ? T.pause : T.play}
+              </Button>
+              <Segmented
+                label={T.speed}
+                size="sm"
+                value={control.speed}
+                onChange={(speed) => set({ speed })}
+                options={[
+                  { value: '1', label: '1×' },
+                  { value: '0.5', label: '½×' },
+                  { value: '0.25', label: '¼×' },
+                  { value: '0.1', label: '⅒×' },
+                ]}
+              />
+            </div>
+            <div className="grid grid-cols-4 gap-1 md:grid-cols-2" role="group" aria-label={T.positions}>
+              {POSITIONS.map((p, i) => (
+                <button
+                  key={p}
+                  type="button"
+                  aria-pressed={at === i}
+                  disabled={!swing}
+                  onClick={() => goTo(i)}
+                  className="flex items-center gap-1.5 rounded-sm border border-border px-2 py-1.5 text-left text-[12px] leading-tight enabled:hover:bg-surface-sunken disabled:opacity-50 aria-pressed:border-accent aria-pressed:bg-surface-sunken"
+                >
+                  <b className="tabular text-fg-muted">{i + 1}</b>
+                  {T.position[p]}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-col gap-2.5 text-[13px]">
+              <label className="flex items-center justify-between gap-2">
+                {T.body}
+                <Switch checked={control.body} onChange={(body) => show({ body })} label={T.body} />
+              </label>
+              <label className="flex items-center justify-between gap-2">
+                {T.path}
+                <Switch checked={control.path} onChange={(path) => show({ path })} label={T.path} />
+              </label>
+              <label className="flex items-center justify-between gap-2" title={T.inVideoHint}>
+                {T.inVideo}
+                <Switch checked={!!shot.swing} disabled={!swing || !(control.body || control.path)} onChange={(on) => inVideo(on)} label={T.inVideo} />
+              </label>
+            </div>
+            {others.length ? (
+              <Select
+                label={T.compare}
+                size="sm"
+                value={otherId || 'none'}
+                onChange={(v) => {
+                  setOtherId(v === 'none' ? '' : v);
+                  goTo(0);
+                }}
+                options={[{ value: 'none', label: T.compareNone }, ...others.map((s) => ({ value: s.id, label: nameOf(s) }))]}
+              />
+            ) : null}
+          </div>
         </div>
         <p className="mt-4 text-[12px] text-fg-muted">{T.note}</p>
       </DialogContent>

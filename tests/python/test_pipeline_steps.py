@@ -4,6 +4,7 @@ track's decode feeds the motion scan without changing it. No detector weights ne
 import shutil
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -166,3 +167,54 @@ def test_the_track_decode_feeds_the_motion_scan_unchanged(clip):
     a = clean.measure_span(info, 1.0, 12.0, None, head)
     b = clean.measure_span(info, 1.0, 12.0, None)
     assert np.array_equal(a.t, b.t) and np.array_equal(a.frac, b.frac) and np.array_equal(a.sharp, b.sharp)
+
+
+@pytest.mark.parametrize(("golfer", "method", "visible"), [
+    (False, "ball gone", False),            # the ball is taken out of the hole across the green
+    (True, "ball gone", True),              # somebody stood over it: shown, with a guessed flight
+    (False, "ball gone + sound", True),     # it was struck
+])
+def test_a_ball_picked_up_far_away_is_not_a_shot(golfer, method, visible):
+    from shottracer.physics import default_flight
+    from shottracer.track import Candidates
+
+    z = np.zeros(1)
+    sh = pipeline.ShotAnalysis(Impact(4.0, 120, method, 0.5), None, None, default_flight((160, 150), 160, 90, 320, 30), (160, 150), 1.0,
+                               (320, 180), 30, 3.0, Candidates(z.astype(int), z, z, z, z), None, golfer=golfer)
+    info = SimpleNamespace(width=320, height=180, fps=30.0, duration=12.0, frame_count=360)
+    assert pipeline._shot_doc(info, sh, 0, pipeline.Options())["visible"] is visible   # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(("golfer", "method", "rms", "visible"), [
+    (False, "sound", 12.0, False),          # a click while filming the empty course: no shot
+    (True, "sound", 12.0, True),            # somebody was there: shown, with a doubt
+    (False, "sound + ball", 12.0, True),    # the ball was seen leaving
+    (False, "sound", 1.0, True),            # it flies like a ball
+])
+def test_a_click_with_nobody_in_the_picture_is_not_a_shot(golfer, method, rms, visible):
+    from shottracer.physics import default_flight
+    from shottracer.track import Candidates, Track
+
+    flight = default_flight((160, 150), 160, 90, 320, 30)
+    flight.rms_px = rms
+    z = np.zeros(20)
+    sh = pipeline.ShotAnalysis(Impact(4.0, 120, method, 0.5), None, Track(z, z, z, False, 1.0), flight, (160, 150), 1.0, (320, 180), 30, 3.0,
+                               Candidates(z.astype(int), z, z, z, z), None, golfer=golfer)
+    info = SimpleNamespace(width=320, height=180, fps=30.0, duration=12.0, frame_count=360)
+    assert pipeline._shot_doc(info, sh, 0, pipeline.Options())["visible"] is visible   # type: ignore[arg-type]
+
+
+def test_what_shows_up_long_after_the_strike_is_not_the_ball():
+    from shottracer.physics import default_flight
+    from shottracer.track import Track
+
+    flight = default_flight((160, 150), 160, 90, 320, 30)
+    flight.rms_px = 1.0
+
+    def track(first):
+        t = first + np.arange(12) / 30
+        return Track(t, np.linspace(160, 170, 12), np.linspace(100, 40, 12), True, 1.0)
+
+    usual = pipeline._implausible(flight, 3.0)
+    assert pipeline._doubt(track(0.03), flight, 3.0) == usual
+    assert "after the strike" in pipeline._doubt(track(3.5), flight, 3.0)

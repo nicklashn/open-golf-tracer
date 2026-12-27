@@ -293,6 +293,11 @@ const ShotInspector = memo(function ShotInspector({ shot, onRetrack }: { shot: S
             )
           }
         />
+        <Tooltip label={t.shots.delete}>
+          <Button size="iconSm" variant="ghost" aria-label={t.shots.delete} onClick={() => ops.deleteShot(shot.id)}>
+            <Trash2 />
+          </Button>
+        </Tooltip>
       </div>
       <ShotWarnings shot={shot} />
 
@@ -312,7 +317,7 @@ const ShotInspector = memo(function ShotInspector({ shot, onRetrack }: { shot: S
         ) : (
           <p className="text-[12px] text-fg-muted">{t.tracer.editOnVideo}</p>
         )}
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <Button size="sm" variant={tool === 'drawPath' ? 'primary' : 'secondary'} aria-pressed={tool === 'drawPath'} onClick={toggleDraw}>
             <PenLine />
             {t.tracer.draw}
@@ -326,20 +331,14 @@ const ShotInspector = memo(function ShotInspector({ shot, onRetrack }: { shot: S
             {t.tracer.addPoint}
           </Button>
           {shot.constraints.points.length ? (
-            <Button size="sm" variant="ghost" onClick={() => void ops.setConstraint(shot.id, { points: [] })}>
+            <Button size="sm" variant="ghost" className="col-span-2" onClick={() => void ops.setConstraint(shot.id, { points: [] })}>
               <Unlink />
               {t.tracer.removePoint} ({shot.constraints.points.length})
             </Button>
           ) : null}
         </div>
         {tool === 'drawPath' ? <p className="text-[12px] text-fg-muted">{t.tracer.drawHint}</p> : null}
-        <div className="flex flex-wrap gap-2">
-          {!outside.length ? (
-            <Button size="sm" variant="ghost" onClick={intoView}>
-              <Maximize2 />
-              {t.tracer.intoView}
-            </Button>
-          ) : null}
+        <div className="-mx-2 grid grid-cols-2 [&>button]:justify-start">
           <Button size="sm" variant="ghost" onClick={() => ops.resetShot(shot.id) === 'inView' && toast.info(t.tracer.resetInView)}>
             <RotateCcw />
             {t.shots.reset}
@@ -348,17 +347,22 @@ const ShotInspector = memo(function ShotInspector({ shot, onRetrack }: { shot: S
             <ScanSearch />
             {t.shots.retrack}
           </Button>
-          {shot.kind !== 'putt' ? (
-            <Button size="sm" variant="ghost" onClick={() => setSwingOpen(true)}>
-              <PersonStanding />
-              {t.swing.open}
+          {!outside.length ? (
+            <Button size="sm" variant="ghost" className="col-span-2" onClick={intoView}>
+              <Maximize2 />
+              {t.tracer.intoView}
             </Button>
           ) : null}
-          <Button size="sm" variant="ghost" className="text-accent-fg" onClick={() => ops.deleteShot(shot.id)}>
-            <Trash2 />
-            {t.shots.delete}
-          </Button>
         </div>
+      </Section>
+
+      <Section title={t.swing.section}>
+        <Button size="sm" variant="secondary" onClick={() => setSwingOpen(true)}>
+          <PersonStanding />
+          {t.swing.open}
+        </Button>
+        <p className="text-[12px] text-fg-muted">{t.swing.hint}</p>
+        {swingOpen ? <SwingDialog shot={shot} open={swingOpen} onOpenChange={setSwingOpen} /> : null}
       </Section>
 
       <Section title={t.tracer.carry}>
@@ -390,7 +394,6 @@ const ShotInspector = memo(function ShotInspector({ shot, onRetrack }: { shot: S
           </Button>
           <p className="text-[12px] text-fg-muted">{shot.geo ? `${t.map.measured}: ${Math.round(shot.constraints.carry ?? 0)} m` : t.map.openHint}</p>
         </div>
-        {swingOpen ? <SwingDialog shot={shot} open={swingOpen} onOpenChange={setSwingOpen} /> : null}
         {mapOpen ? <MapDialog shot={shot} open={mapOpen} onOpenChange={setMapOpen} /> : null}
         <div className="flex items-center gap-2">
           <NumberField
