@@ -1,251 +1,254 @@
-# Arkitektur
+# Architecture
 
-Overblik over, hvordan delene hænger sammen. Datamodellen står i `apps/api/golf_api/models.py`,
-projekt-skemaet i `packages/schema` og API-listen på <http://127.0.0.1:8000/api/docs>. Det hele kører
-lokalt på din egen PC: SQLite-database og filer i `data/`.
+How the parts fit together. The data model is in `apps/api/golf_api/models.py`, the project schema in
+`packages/schema`, and the list of API routes at <http://127.0.0.1:8000/api/docs>. Everything runs
+locally on your own PC: a SQLite database and files in `data/`.
 
 ## Monorepo
 
 ```
 apps/
-  web/        Next.js 15 (App Router) + TypeScript + Tailwind 4 + Radix. Projektliste, indstillinger, editor.
-  api/        FastAPI + SQLAlchemy 2 + Alembic. Projekter, uploads, jobs, SSE.
-  worker/     Python. Ingest (probe, proxy, poster, thumbnails, waveform) og analyse (shottracer).
-  exporter/   Node. Eksport: tegner overlay med packages/render og compositerer med ffmpeg.
+  web/        Next.js (App Router) + TypeScript + Tailwind 4 + Radix. Project list, settings, editor.
+  api/        FastAPI + SQLAlchemy 2 + Alembic. Projects, uploads, jobs, SSE.
+  worker/     Python. Ingest (probe, proxy, poster, thumbnails, waveform) and analysis (shottracer).
+  exporter/   Node. Export: draws the overlay with packages/render and composites with ffmpeg.
 packages/
-  schema/     zod-skema for projektdokumentet + tidslinje-hjælpere; genererer JSON Schema til API'et.
-  physics/    Ballistisk model og constrained fit i TypeScript (port af shottracer/physics.py).
-  render/     Deterministisk software-renderer: tracer, vektorgrafik, tekst (opentype), lag, skabeloner.
-  compose/    Videogeneratorer uden UI: YouTube-video, highlight-short, short pr. slag, lag-standarder.
-              Rene funktioner (projekt ind, nyt projekt ud), så både editoren og jobs/CLI kan bruge dem.
-shottracer/   Den oprindelige motor (Python): slag-, bold- og flugtsporing + fysik. CLI og Tracer.bat virker stadig.
-assets/       Skrifttyper (OFL) og demo-videoen med færdig analyse.
-scripts/      dev/start, demo-/brand-/font-generatorer.
-tests/        Python-tests, paritetstests og Playwright e2e.
+  schema/     zod schema for the project document + timeline helpers; generates JSON Schema for the API.
+  physics/    Ballistic model and constrained fit in TypeScript (port of shottracer/physics.py).
+  render/     Deterministic software renderer: tracer, vector graphics, text (opentype), layers, templates.
+  compose/    Video generators without UI: YouTube video, highlight short, one short per shot, layer defaults.
+              Pure functions (project in, new project out), so both the editor and jobs/CLI can use them.
+shottracer/   The original engine (Python): shot, ball and flight tracking + physics. The CLI and Tracer.bat still work.
+assets/       Fonts (OFL) and the demo video with a finished analysis.
+scripts/      dev/start, demo, brand and font generators.
+tests/        Python tests, parity tests and Playwright e2e.
 ```
 
-## Ét projektdokument
+## One project document
 
-Hele redigeringen er ét JSON-dokument (`packages/schema/src/project.ts`): medier, klip på
-tidslinjen, slag (kamera, anker, spor, fysikparametre, bindinger, stil, timing, slow-mo),
-grafiklag med keyframes og animationer, lydspor, format/reframing og eksportindstillinger.
+All editing is one JSON document (`packages/schema/src/project.ts`): media, clips on the timeline,
+shots (camera, anchor, track, physics parameters, constraints, style, timing, slow motion),
+graphics layers with keyframes and animations, audio tracks, format/reframing and export settings.
 
-- Browseren redigerer dokumentet med immer-patches (fortryd/gentag) og autosaver det med
-  optimistisk versionering (`doc_version`); konflikter afvises af API'et.
-- API'et validerer hvert gemt dokument mod det genererede JSON Schema – samme kontrakt som
-  browser og exporter bruger.
-- Analyseresultater gemmes separat (`projects.analysis`) og flettes ind i dokumentet, når
-  editoren åbner det, så en ny analyse aldrig overskriver brugerens rettelser.
+- The browser edits the document with immer patches (undo/redo) and autosaves it with
+  optimistic versioning (`doc_version`); the API rejects conflicts.
+- The API validates every saved document against the generated JSON Schema: the same contract
+  the browser and the exporter use.
+- Analysis results are stored separately (`projects.analysis`) and merged into the document when
+  the editor opens it, so a new analysis never overwrites the user's corrections.
 
-## Fysik: samme tal i Python og TypeScript
+## Physics: the same numbers in Python and TypeScript
 
-Banen er en 3D-boldbane (tyngde, luftmodstand, løft fra backspin, sidespin) set gennem et
-kamera med ukendt hældning, højde og brændvidde. Python fitter den til det sporede bold-spor
-under analysen. I editoren fitter TypeScript-porten igen live i en Web Worker, når brugeren
-trækker i start/top/landing, angiver carry eller kurve:
+The path is a 3D ball flight (gravity, drag, lift from backspin, sidespin) seen through a
+camera with unknown tilt, height and focal length. Python fits it to the tracked ball
+during the analysis. In the editor the TypeScript port refits it live in a Web Worker when the user
+drags the start, apex or landing, or enters a carry or a curve:
 
-- Levenberg–Marquardt med aktive grænser, varm λ og et tidsbudget pr. opdatering.
-- Robust tab (soft-L1) kun på det sporede spor; brugerens håndtag er hårde bindinger (0,5 px).
-- Landingspunktet interpoleres mellem simulationsskridt, så afledte er glatte under træk.
-- Paritet: `packages/physics/test/parity.test.ts` sammenligner med fixtures genereret af Python (≤ 0,5 px).
+- Levenberg–Marquardt with active bounds, a warm λ and a time budget per update.
+- Robust loss (soft-L1) on the tracked points only; the user's handles are hard constraints (0.5 px).
+- The landing point is interpolated between simulation steps, so derivatives are smooth while dragging.
+- Parity: `packages/physics/test/parity.test.ts` compares with fixtures generated by Python (≤ 0.5 px).
 
-## Rendering: preview = eksport
+## Rendering: preview = export
 
-`packages/render` tegner alt overlay (tracer, tekst, statistik-kort, figurer, billeder,
-vandmærke) i ren TypeScript til en RGBA-buffer – ingen Canvas-tekst eller -skygger, som
-varierer mellem browsere og Node. Tekst er glyf-konturer fra statiske fonte, så
-browser og exporter giver bit-identiske pixels (`tests/parity`, maks. afvigelse 0).
+`packages/render` draws every overlay (tracer, text, stat cards, shapes, images,
+watermark) in plain TypeScript to an RGBA buffer. It uses no canvas text or shadows, which
+differ between browsers and Node. Text is glyph outlines from static fonts, so the
+browser and the exporter give bit-identical pixels (`tests/parity`, max. deviation 0).
 
-- **Preview:** `<video>` pr. medie (proxy) placeres med CSS-transform for beskæring/reframing;
-  overlayet tegnes oven på i et canvas med dirty-rects – i en Web Worker med OffscreenCanvas,
-  hvor browseren kan (`editor/overlay.ts`), så rasteriseringen aldrig blokerer tidslinje og træk.
-  Tidslinjens ur håndterer klip, hastighed, freeze frames og slow-mo.
-- **Editoren er let at arbejde i:** kun playhead og tidskode følger uret (playhead via
-  CSS-transform fra et store-abonnement, ikke React-renders); spor og elementer er memoiserede,
-  og filmstrips, bølgeformer og tidsmarkeringer tegnes kun for det synlige stykke. Hovedsporet er
-  sekventielt: trim, slet, flyt og hastighed ripples, og grafik, musik og beskærings-keyframes
-  følger det billede, de hører til (`editor/ripple.ts`). Hver ændring er ét undo-trin (immer-patches).
-  `apps/web/test/editor-perf.test.tsx` holder øje med render-antal og DOM-størrelse i en lang runde.
-- **Eksport:** exporteren bygger en ffmpeg-filtergraf ud fra samme tidslinje (trim, setpts,
-  tpad, crop-keyframes, skalering, lyd-mix, HDR/tonemap), renderer kun det område, overlayet
-  faktisk bruger, og pipe'r det ind i ffmpeg, som lægger det på originalen. HDR bevares som
-  HEVC 10-bit, ellers H.264; hardware-encodere bruges når de findes.
+- **Preview:** one `<video>` per media file (proxy) is placed with a CSS transform for cropping/reframing;
+  the overlay is drawn on top in a canvas with dirty rects, in a Web Worker with OffscreenCanvas
+  where the browser can (`editor/overlay.ts`), so rasterising never blocks the timeline or dragging.
+  The timeline clock handles clips, speed, freeze frames and slow motion.
+- **The editor stays light:** only the playhead and the timecode follow the clock (the playhead via a
+  CSS transform from a store subscription, not React renders); tracks and items are memoised,
+  and filmstrips, waveforms and time marks are drawn only for the visible part. The main track is
+  sequential: trim, delete, move and speed ripple, and graphics, music and crop keyframes
+  follow the frame they belong to (`editor/ripple.ts`). Every change is one undo step (immer patches).
+  `apps/web/test/editor-perf.test.tsx` watches the number of renders and the DOM size in a long round.
+- **Swing view (beta):** `editor/swing` follows the golfer's body in the browser with MediaPipe's pose
+  model, which the app serves itself. *Show in the video* stores the points on the shot, and
+  `packages/render/src/swing.ts` draws them in preview and export.
+- **Export:** the exporter builds an ffmpeg filter graph from the same timeline (trim, setpts,
+  tpad, crop keyframes, scaling, audio mix, HDR/tone mapping), renders only the area the overlay
+  uses, and pipes it into ffmpeg, which lays it over the original. HDR is kept as
+  10-bit HEVC, otherwise H.264; hardware encoders are used when there are any.
 
 ## Jobs
 
-Jobs ligger i databasen (`jobs`-tabellen). Workers claimer atomisk med en betinget UPDATE,
-sender heartbeats og får automatisk genforsøg med backoff. Jobs, hvis worker forsvinder,
-sættes i kø igen (`maintenance.py`). Fremskridt sendes til browseren med Server-Sent Events
+Jobs are in the database (the `jobs` table). Workers claim them atomically with a conditional UPDATE,
+send heartbeats and get automatic retries with backoff. Jobs whose worker disappears
+are queued again (`maintenance.py`). Progress is sent to the browser with Server-Sent Events
 (`/api/events`).
 
-| Bane | Hvem | Jobs |
+| Lane | Who | Jobs |
 |---|---|---|
-| `media` | Python-worker (efter ydelsesprofilen, standard 2 ad gangen; 1 ved ≤ 4 CPU-kerner; `INGEST_PARALLEL` vinder) | `ingest`: probe, poster, proxy (kort GOP), thumbnail-sprite, waveform |
-| `analysis` | Python-worker (efter ydelsesprofilen, standard 1 ad gangen) | `analyze`, `retrack` (shottracer.analyze), `tune` (Optimér) |
-| `export` | Node-exporter | `export` via `/api/internal` (beskyttet af `INTERNAL_TOKEN`) |
-| `compose` | Node-exporter (egen bane, så en lang eksport ikke blokerer) | `compose`: "Lav video for mig" (se nedenfor) |
+| `media` | Python worker (by performance profile, 2 at a time by default; 1 with ≤ 4 CPU cores; `INGEST_PARALLEL` wins) | `ingest`: probe, poster, proxy (short GOP), thumbnail sprite, waveform |
+| `analysis` | Python worker (by performance profile, 1 at a time by default) | `analyze`, `retrack` (shottracer.analyze), `tune` (Optimise) |
+| `export` | Node exporter | `export` via `/api/internal` (protected by `INTERNAL_TOKEN`) |
+| `compose` | Node exporter (its own lane, so a long export does not block it) | `compose`: "Make video for me" (see below) |
 
-`ingest` afkoder originalen én gang: samme ffmpeg-kørsel laver proxyen (1280 px, fuld billedrate,
-GOP 4) og thumbnail-spriten (`split`), mens poster og waveform kører ved siden af. Med NVIDIA bliver
-afkodning og skalering på GPU'en (`-hwaccel cuda` + `scale_cuda` → NVENC); fejler det, laves proxyen
-igen på CPU'en (x264 `ultrafast`). HDR, roterede og 10-bit-videoer går altid CPU-vejen (tone mapping).
-`analyze` venter ikke på `ingest`; den læser originalen.
+`ingest` decodes the original once: the same ffmpeg run makes the proxy (1280 px, full frame rate,
+GOP 4) and the thumbnail sprite (`split`), while the poster and waveform run alongside. With NVIDIA,
+decoding and scaling run on the GPU (`-hwaccel cuda` + `scale_cuda` → NVENC); if that fails, the proxy is made
+again on the CPU (x264 `ultrafast`). HDR, rotated and 10-bit videos always take the CPU path (tone mapping).
+`analyze` does not wait for `ingest`; it reads the original.
 
-Et job kan også parkeres med status `awaiting_answers` (ingen worker holder det imens) og
-sendes tilbage i køen med `POST /api/jobs/{id}/answers`; `defer` sætter et job i kø igen
-senere uden at tælle det som et forsøg (bruges, mens en video venter på analysen).
+A job can also be parked with the status `awaiting_answers` (no worker holds it meanwhile) and
+sent back to the queue with `POST /api/jobs/{id}/answers`; `defer` queues a job again
+later without counting it as an attempt (used while a video waits for its analysis).
 
-## Lav video for mig
+## Make video for me
 
-Brugeren vælger klip og skriver en præference. Jobbet `compose` kører i exporteren
-(`apps/exporter/src/compose-job.ts`) og bruger `packages/compose`:
+The user picks clips and writes a preference. The `compose` job runs in the exporter
+(`apps/exporter/src/compose-job.ts`) and uses `packages/compose`:
 
-1. Venter, til projektets `ingest`/`analyze`-jobs er færdige (`defer`).
-2. `summarize(doc)` → `RoundSummary`: én linje pr. klip og pr. slag (id, klip, optagetid, hul/par,
-   kølle, carry, confidence, advarsler). Det er det eneste, en AI-model nogensinde ser.
-3. `planFromRules(summary, preference)` → `VideoPlan` (zod): format, skabelon-look, hvilke slag,
-   rækkefølge, titel, tekster, beskrivelse og spørgsmål med standardsvar. Tvivl findes af faste regler.
-4. Er der spørgsmål, parkeres jobbet med dem (`awaiting_answers`). Svarene sendes tilbage sammen
-   med samme plan, så den ikke laves igen.
-5. `compose(doc, plan, answers)` skjuler fravalgte slag, sætter rækkefølge og huller og kalder de
-   samme generatorer som "Lav video". Hver video gemmes som et nyt projekt (`/internal/jobs/{id}/derive`);
-   originalen røres ikke.
+1. Waits until the project's `ingest`/`analyze` jobs are done (`defer`).
+2. `summarize(doc)` → `RoundSummary`: one line per clip and per shot (id, clip, recording time, hole/par,
+   club, carry, confidence, warnings). This is all an AI model ever sees.
+3. `planFromRules(summary, preference)` → `VideoPlan` (zod): format, template look, which shots,
+   order, title, texts, description and questions with default answers. Doubts are found by fixed rules.
+4. If there are questions, the job is parked with them (`awaiting_answers`). The answers are sent back together
+   with the same plan, so it is not made again.
+5. `compose(doc, plan, answers)` hides the shots left out, sets the order and holes, and calls the
+   same generators as "Make video". Each video is saved as a new project (`/internal/jobs/{id}/derive`);
+   the original is not touched.
 
-Webappen viser det i vinduet "Lav video for mig" (fremskridt via SSE); `npm run autovideo` gør det
-samme fra kommandolinjen via det offentlige API (upload, jobs, eksport).
+The web app shows it in the "Make video for me" window (progress via SSE); `npm run autovideo` does the
+same from the command line through the public API (upload, jobs, export).
 
-### Valgfri AI-model
+### Optional AI model
 
-`packages/compose/src/ai.ts`: AI'en tænker, koden arbejder.
+`packages/compose/src/ai.ts`: the AI thinks, the code does the work.
 
-- Modellen får kun `summaryText(summary)`, brugerens tekst, regel-planen og (andet kald) svarene.
-  Aldrig video eller projektdokumentet, og aldrig klippenes filnavne (de hedder "clip n" – også i
-  regel-planens spørgsmål, se `withoutFileNames`).
-- Resuméet har golf-highlights fra fakta (`tagHighlights` i `summary.ts`): birdie/eagle (kun huller med
-  fuld score), længste målte carry, tæt indspil og langt holet putt. Reglerne bruger dem til "de bedste
-  slag" (`bestShots`) og korte tekster til slagene – også uden AI.
-- Faktavagt (`facts.ts`): tal i titel, slagtekster og beskrivelse skal være fakta fra resuméet (ikke
-  `~`-gæt); ellers fjernes teksten (titlen falder tilbage til regel-planens).
-- Valgfrit (`AI_VISION` / Indstillinger → AI, slået fra som standard): er analysen i tvivl om antallet af
-  putts på et hul (spørgsmålet `putts:<hul>`), tager exporteren op til 8 JPEG-stillbilleder (maks. 768 px)
-  ved de fundne putts – hvert slag, hvor bolden stoppede og 1 s efter det sidste – beskåret omkring bold,
-  hul og spiller, med ffmpeg direkte til hukommelsen (`frames.ts`). `resolvePuttsWithVision` (`vision.ts`)
-  stiller modellen enkle spørgsmål pr. billede (slag? bold i hullet?), og koden tæller (`countFromFrames`).
-  Ét kald pr. hul, maks. 6 pr. video, fra en egen pulje (`DEFAULT_VISION_TOKENS`) oven i `AI_MAX_TOKENS`.
-  Ved confidence ≥ 0,7 udfyldes svaret og spørgsmålet fjernes (med en note); ellers – eller ved fejl,
-  f.eks. en model uden billeder – spørges brugeren som før.
-- Fast systemprompt først i hvert kald (prompt caching; Anthropic får `cache_control`), uden dynamisk indhold.
-- Svaret er en lille JSON-plan (structured output, hvor udbyderen kan), som `mergeAiPlan` lægger oven på
-  regel-planen inden for rammerne: kun slag fra regel-planen, samme spørgsmål og valgmuligheder (kun
-  ny ordlyd/standard), kun tilladte skabeloner. Valideres med zod.
-- Højst 2 kald pr. video: planen, og ét mere efter svarene, hvis der var spørgsmål. Ugyldigt svar → ét
-  nyt forsøg med valideringsfejlen; fejler det igen, bruges regel-planen med en note.
-- Tokens tælles pr. job (også hen over ventetiden på svar) og logges. Ville et plankald gå over
-  `AI_MAX_TOKENS`, sendes det ikke: planen laves af reglerne (eller den første AI-plan bruges med
-  svarene), og en note siger hvorfor – AI'en får aldrig videoen til at fejle. Stillbilleder har deres
-  egen pulje (`DEFAULT_VISION_TOKENS`) oven i loftet.
-- Adaptere på ren `fetch`: OpenAI-kompatibel (`/chat/completions`, JSON-schema med fald tilbage til
-  JSON-mode) og Anthropic Messages API (`/v1/messages`, effort `low`). Timeout, ét retry ved netværksfejl,
-  tydelige fejl (afvist nøgle, ukendt model, Ollama kører ikke).
-- Konfigurationen (`.env` eller brugerens egne indstillinger i tabellen `ai_settings`) hentes af exporteren
-  via `/internal/jobs/{id}/ai`. Nøglen vises kun maskeret og er ikke med i `public_user` eller dataeksporten.
-- "Test forbindelse" er et lille `ai_test`-job i compose-banen.
-- `chatgpt` (Log ind med ChatGPT, brugerens ChatGPT-plan): OAuth med PKCE mod auth.openai.com, hvor API'et selv
-  er loopback-callback (`http://127.0.0.1:8000/api/ai/chatgpt/callback`); tokens i `chatgpt_accounts` (`chatgpt.py`),
-  fornyes af `/internal/jobs/{id}/ai`; adapteren streamer Responses API (`store: false`, `stream: true`).
+- The model only gets `summaryText(summary)`, the user's text, the rule plan and (second call) the answers.
+  Never video or the project document, and never the clips' file names (they are called "clip n", also in
+  the rule plan's questions, see `withoutFileNames`).
+- The summary has golf highlights taken from facts (`tagHighlights` in `summary.ts`): birdie/eagle (only holes with
+  a full score), longest measured carry, close approach and long putt holed. The rules use them for "the best
+  shots" (`bestShots`) and short shot texts, also without AI.
+- Fact guard (`facts.ts`): numbers in the title, shot texts and description must be facts from the summary (not
+  `~` guesses); otherwise the text is removed (the title falls back to the rule plan's).
+- Optional (`AI_VISION` / Settings → AI, off by default): if the analysis is unsure of the number of
+  putts on a hole (the question `putts:<hole>`), the exporter takes up to 8 JPEG stills (max. 768 px)
+  at the putts it found (each stroke, where the ball stopped, and 1 s after the last), cropped around the ball,
+  hole and player, with ffmpeg straight to memory (`frames.ts`). `resolvePuttsWithVision` (`vision.ts`)
+  asks the model simple questions per still (stroke? ball in the hole?), and the code counts (`countFromFrames`).
+  One call per hole, max. 6 per video, from its own pool (`DEFAULT_VISION_TOKENS`) on top of `AI_MAX_TOKENS`.
+  With confidence ≥ 0.7 the answer is filled in and the question removed (with a note); otherwise, or on an error
+  such as a model without images, the user is asked as before.
+- A fixed system prompt comes first in every call (prompt caching; Anthropic gets `cache_control`), with no dynamic content.
+- The answer is a small JSON plan (structured output where the provider can), which `mergeAiPlan` lays over
+  the rule plan within its limits: only shots from the rule plan, the same questions and options (only
+  new wording/default), only allowed templates. Validated with zod.
+- At most 2 calls per video: the plan, and one more after the answers if there were questions. Invalid answer → one
+  new attempt with the validation error; if that fails too, the rule plan is used with a note.
+- Tokens are counted per job (also across the wait for answers) and logged. If a plan call would exceed
+  `AI_MAX_TOKENS`, it is not sent: the rules make the plan (or the first AI plan is used with
+  the answers), and a note says why. The AI never makes the video fail. Stills have their
+  own pool (`DEFAULT_VISION_TOKENS`) on top of the limit.
+- Adapters on plain `fetch`: OpenAI-compatible (`/chat/completions`, JSON schema falling back to
+  JSON mode) and the Anthropic Messages API (`/v1/messages`, effort `low`). Timeout, one retry on network errors,
+  clear errors (key rejected, unknown model, Ollama not running).
+- The configuration (`.env` or the user's own settings in the `ai_settings` table) is fetched by the exporter
+  via `/internal/jobs/{id}/ai`. The key is only shown masked and is not in `public_user` or the data export.
+- "Test connection" is a small `ai_test` job in the compose lane.
+- `chatgpt` (Continue with ChatGPT, the user's ChatGPT plan): OAuth with PKCE against auth.openai.com, where the API itself
+  is the loopback callback (`http://127.0.0.1:8000/api/ai/chatgpt/callback`); tokens are in `chatgpt_accounts` (`chatgpt.py`),
+  renewed by `/internal/jobs/{id}/ai`; the adapter streams the Responses API (`store: false`, `stream: true`).
 
 ## Upload
 
-Chunked og genoptagelig: klienten sender bidder (8 MB) med indeks; serveren fører en bitmap
-over modtagne bidder, så en afbrudt upload fortsætter, hvor den slap. Når filen er samlet,
-valideres den med ffprobe (format, varighed, størrelse mod serverens grænser) og flyttes til lageret.
+Chunked and resumable: the client sends pieces (8 MB) with an index; the server keeps a bitmap
+of the pieces received, so an interrupted upload continues where it stopped. When the file is complete,
+it is validated with ffprobe (format, duration, size against the server's limits) and moved to storage.
 
-## Ingen login
+## No login
 
-- Appen er et enkeltbruger-værktøj uden konti, login, e-mail eller admin. Alle forespørgsler
-  handler som én intern "lokal bruger" (`golf_api/deps.py: local_user`), så `user_id`-nøglerne på
-  projekter, medier og eksporter stadig virker. Det er den tidligst oprettede bruger i databasen
-  (en ældre database beholder dermed sine projekter); findes ingen, oprettes den ved første kald.
-- Adgangskontrol er netværket: web og API lytter kun på 127.0.0.1, medmindre `LISTEN_HOST`
-  åbner web-appen (se install.md, "Use it from another device"). API'et afviser skrivende forespørgsler fra
-  andre websider (`Sec-Fetch-Site`/`Origin`, `main.py`). `/api/internal` kræver `INTERNAL_TOKEN`.
-- Alle funktioner er med. De eneste grænser er største upload og længste video
-  (`MAX_UPLOAD_BYTES`, `MAX_VIDEO_SECONDS` i `.env`); de håndhæves af API'et.
+- The app is a single-user tool without accounts, login, e-mail or admin. All requests
+  act as one internal "local user" (`golf_api/deps.py: local_user`), so the `user_id` keys on
+  projects, media and exports still work. It is the oldest user in the database
+  (so an older database keeps its projects); if there is none, it is created on the first call.
+- Access control is the network: the web app and the API only listen on 127.0.0.1, unless `LISTEN_HOST`
+  opens the web app (see install.md, "Use it from another device"). The API rejects writing requests from
+  other web pages (`Sec-Fetch-Site`/`Origin`, `main.py`). `/api/internal` requires `INTERNAL_TOKEN`.
+- Every feature is included. The only limits are the largest upload and the longest video
+  (`MAX_UPLOAD_BYTES`, `MAX_VIDEO_SECONDS` in `.env`); the API enforces them.
 
-## Motoren (shottracer)
+## The engine (shottracer)
 
-1. Slaglyd giver kandidater; RF-DETR (eller YOLO/blob-detektoren) bekræfter bolden før og fravær efter.
-   Uden lyd skannes videoen efter bolde ved opstilling.
-2. Tre-billeds-differens finder små objekter i bevægelse; en kæde-tracker (numba) finder den
-   glatteste kæde fra bolden.
-3. Fysikken fittes til sporet og giver banen helt til landing samt carry/apex/boldfart.
-   Et fit, hvis top eller landing ligger mere end ét billede uden for billedet, som ikke lander inden
-   for 11 s, flyver over 360 m eller topper inden 0,25 s (`physics.py: off_frame_reason`, samme regel
-   i `packages/physics/src/view.ts`), erstattes af et gæt inde i billedet fra samme startpunkt og
-   markeres `off_frame` ("Banen er gættet – tjek den"). I editoren vises håndtag uden for billedet
-   som markører ved kanten; "Hent banen ind i billedet" og "Tegn banen" (tre klik) retter altid banen.
-4. `analyze()` returnerer alle slag som projekt-JSON; `process()` renderer stadig en video direkte
-   (CLI og `Tracer.bat`).
+1. The sound of the strike gives candidates; RF-DETR (or YOLO/the blob detector) confirms the ball before and its absence after.
+   Without sound, the video is scanned for balls at address.
+2. Three-frame differencing finds small moving objects; a chain tracker (numba) finds the
+   smoothest chain from the ball.
+3. The physics is fitted to the track and gives the path all the way to landing, with carry/apex/ball speed.
+   A fit whose apex or landing is more than one frame size outside the picture, which does not land within
+   11 s, flies more than 360 m or peaks within 0.25 s (`physics.py: off_frame_reason`, the same rule
+   in `packages/physics/src/view.ts`), is replaced by a guess inside the picture from the same start and
+   marked `off_frame` (the editor says the path is a guess and asks the user to check it). Handles outside the picture
+   are shown as markers at the edge; the path can always be brought back into the picture or drawn with three clicks.
+4. `analyze()` returns all shots as project JSON; `process()` still renders a video directly
+   (CLI and `Tracer.bat`).
 
-## Hul, bane og runder
+## Holes, courses and rounds
 
-- **GPS → sted:** upload læser telefonens position og optagetid fra filen (`probe.py`). Analyse-jobbet
-  slår stedet op (`routes/geo.py`: Overpass/OpenStreetMap, cache i `data/cache/osm`) og matcher hele
-  hullets linje (tee → green); ved en green vinder et teested, der ligger næsten lige så tæt.
-  Afstanden til green sendes som `max_carry` til motoren, der lægger banen efter hullet, hvis
-  estimatet er længere, og behandler slag tæt ved green som kortspil.
-- **Runder:** en video uploadet til et eksisterende projekt skrives ikke ind i dokumentet (en åben
-  editor ville få en versionskonflikt). Den gemmes som `attach` i `project.analysis` og flettes ind i
-  optagerækkefølge ved indlæsning (`merged_document`); en åben editor tilføjer den live via job-events.
-- **Lav video** (`apps/web/src/editor/generate.ts`) bygger et nyt projekt ud fra slagene: YouTube-klip
-  (16:9, `format.fill = 'blur'` for lodrette klip) eller én highlight-short, med lag fra editorens
-  standarder. Den originale tidslinje røres ikke.
+- **GPS → place:** the upload reads the phone's position and recording time from the file (`probe.py`). The analysis job
+  looks the place up (`routes/geo.py`: Overpass/OpenStreetMap, cache in `data/cache/osm`) and matches the whole
+  line of the hole (tee → green); near a green, a tee that is almost as close wins.
+  The distance to the green is sent to the engine as `max_carry`; it fits the path to the hole if
+  the estimate is longer, and treats shots close to the green as short game.
+- **Rounds:** a video uploaded to an existing project is not written into the document (an open
+  editor would get a version conflict). It is stored as `attach` in `project.analysis` and merged in
+  recording order on load (`merged_document`); an open editor adds it live via job events.
+- **Make video** (`apps/web/src/editor/generate.ts`) builds a new project from the shots: a YouTube video
+  (16:9, `format.fill = 'blur'` for vertical clips) or one highlight short, with layers from the editor's
+  defaults. The original timeline is not touched.
 
-## Ydelse
+## Performance
 
-Budgetterne: analyse ≤ videoens længde på GPU, live-refit < 16 ms, overlay-render < 16,7 ms pr.
-1080p-frame og eksport ≈ realtid.
+The budgets: analysis ≤ the length of the video on a GPU, live refit < 16 ms, overlay render < 16.7 ms per
+1080p frame, and export ≈ real time.
 
-### Ydelsesprofiler og Optimér
+### Performance profiles and Optimise
 
-Indstillinger → Ydelse vælger en profil, gemt i `DATA_DIR/performance.json` (`golf_api/performance.py`).
-Workeren læser den før hvert claim og hvert job, så et nyt valg gælder fra næste job uden genstart: hver
-bane starter op til 4 tråde, og profilen bestemmer, hvor mange der tager jobs. Analysejobbet giver den
-videre til motoren som `shottracer.runtime.Runtime` (detektor-sessioner, billeder pr. kald, CPU-tråde
-til ONNX Runtime, OpenCV og ffmpeg-afkodning).
+Settings → Performance picks a profile, stored in `DATA_DIR/performance.json` (`golf_api/performance.py`).
+The worker reads it before every claim and every job, so a new choice applies from the next job without a restart: each
+lane starts up to 4 threads, and the profile decides how many of them take jobs. The analysis job passes it
+on to the engine as `shottracer.runtime.Runtime` (detector sessions, images per call, CPU threads
+for ONNX Runtime, OpenCV and ffmpeg decoding).
 
-| Profil | Analyser / videoer ad gangen | Detektor | CPU |
+| Profile | Analyses / videos at once | Detector | CPU |
 |---|---|---|---|
-| Skånsom | 1 / 1 | 1 session | halvdelen af kernerne |
-| Balanceret (standard) | 1 / 2 (1 ved ≤ 4 kerner) | 1 session | alle |
-| Maks | GPU: 3 ved ≥ 10 GB VRAM, 2 ved ≥ 6 GB, ellers 1; CPU: 2 ved ≥ 12 kerner / op til 4 | CUDA: lige så mange sessioner som analyser; DirectML: 1 delt | alle |
-| Tilpasset denne pc | målt af Optimér | målt | målt |
+| Gentle | 1 / 1 | 1 session | half the cores |
+| Balanced (default) | 1 / 2 (1 with ≤ 4 cores) | 1 session | all |
+| Max | GPU: 3 with ≥ 10 GB VRAM, 2 with ≥ 6 GB, otherwise 1; CPU: 2 with ≥ 12 cores / up to 4 | CUDA: as many sessions as analyses; DirectML: 1 shared | all |
+| Tuned for this PC | measured by Optimise | measured | measured |
 
-RAM begrænser altid: ≈ 3 GB pr. analyse (sekunder af full-HD-billeder), 1 GB pr. ingest.
+RAM always limits: ≈ 3 GB per analysis (seconds of full-HD frames), 1 GB per ingest.
 
-**Optimér** er jobbet `tune` (`golf_worker/tuner.py`, 30–60 s): finder CPU-kerner, RAM
-(`GlobalMemoryStatusEx` / `/proc/meminfo`), GPU og VRAM (`nvidia-smi`) og ONNX Runtimes providers, og kører
-så detektoren på billeder fra demo-klippet – først flere billeder pr. kald (kun hvis modellen har en dynamisk
-batch-dimension; den udgivne er fast 1), så flere sessioner side om side (kun CUDA; på CPU deler de bare
-kernerne), så flere kaldere på samme session (som analyser side om side). Hver dimension stopper ved: fejl
-(fx fuld VRAM), VRAM over 80 % (også *før* et trin, der ud fra sidste trins forbrug ikke ville passe) eller
-under 5 % gevinst – og den næste prøves stadig; tidsgrænsen stopper det hele. På en GPU måles til sidst
-afkodning af 1, 2, … videoer side om side, for når detektoren kører på GPU'en, er den en lille del af en
-analyse (3 min 1080p60 med 18 slag: ~100 detektorkald, ~10.000 afkodede billeder); det bestemmer antal
-analyser ad gangen. Bedste sikre trin gemmes som "Tilpasset denne pc" med målt hastighed i forhold til
-Balanceret; hvert trin (med fejltekst) vises under "Detaljer om testen".
+**Optimise** is the `tune` job (`golf_worker/tuner.py`, 30–60 s): it finds the CPU cores, RAM
+(`GlobalMemoryStatusEx` / `/proc/meminfo`), GPU and VRAM (`nvidia-smi`) and ONNX Runtime's providers, and then runs
+the detector on frames from the demo clip: first more images per call (only if the model has a dynamic
+batch dimension; the released one is fixed at 1), then more sessions side by side (CUDA only; on a CPU they just share
+the cores), then more callers on the same session (like analyses side by side). Each dimension stops at: an error
+(such as full VRAM), VRAM above 80 % (also *before* a step that would not fit, judging by the last step's use) or
+less than 5 % gain, and the next one is still tried; the time limit stops it all. On a GPU the last measurement is
+decoding 1, 2, … videos side by side, because with the detector on the GPU it is a small part of an
+analysis (3 min 1080p60 with 18 shots: ~100 detector calls, ~10,000 decoded frames); that decides the number of
+analyses at once. The best safe step is saved as "Tuned for this PC" with its measured speed compared with
+Balanced; every step (with error text) is shown in the details of the test.
 
-Optimér har analysebanen for sig selv: venter den, startes ingen nye analyser, og den starter først, når de
-kørende er færdige (`golf_worker/main.claimable`). Den kan stoppes fra siden.
+Optimise has the analysis lane to itself: while it waits, no new analyses start, and it only starts when the
+running ones are done (`golf_worker/main.claimable`). It can be stopped from the page.
 
-**DirectML:** to sessioner, der kører samtidig, fejlede på et RTX 5070 (`DmlFusedNode … DmlGraphFusionHelper`),
-selvom ORT's dokumentation tillader det. Derfor én session og ét `Run`-kald ad gangen i processen (en lås i
-`shottracer/detect.py`), mens næste billede forberedes på CPU'en (`parallel` = sessioner + 1 på en GPU).
+**DirectML:** two sessions running at the same time failed on an RTX 5070 (`DmlFusedNode … DmlGraphFusionHelper`),
+although ORT's documentation allows it. Hence one session and one `Run` call at a time in the process (a lock in
+`shottracer/detect.py`), while the next image is prepared on the CPU (`parallel` = sessions + 1 on a GPU).
 
-**Nødbremse:** fejler en analyse med out-of-memory eller en mistet GPU (DirectML `887A0005` m.fl.,
-`performance.is_device_error`), sænkes den gemte profil ét trin (Tilpasset/Maks → Balanceret → Skånsom →
-kun CPU), detektoren lukkes, og analysen prøves én gang til. Det logges og vises under Indstillinger → Ydelse.
+**Emergency brake:** if an analysis fails with out-of-memory or a lost GPU (DirectML `887A0005` and others,
+`performance.is_device_error`), the saved profile is lowered one step (Tuned/Max → Balanced → Gentle →
+CPU only), the detector is closed, and the analysis is tried once more. It is logged and shown under Settings → Performance.
 
-Detektoren (RF-DETR ONNX) kører ét billede pr. kald med den udgivne model; `people()` og `ball()` på samme
-billede deler ét netværkskald, personer i sporingsvinduet findes ved siden af afkodningen, og "kig efter
-bolden"-scanningen læser næste billede, mens netværket kører. Resultaterne er de samme som før.
+The detector (RF-DETR ONNX) runs one image per call with the released model; `people()` and `ball()` on the same
+image share one network call, people in the tracking window are found alongside decoding, and the scan that looks for
+the ball reads the next frame while the network runs. The results are the same as before.

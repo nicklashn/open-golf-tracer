@@ -509,6 +509,52 @@
               "to"
             ]
           },
+          "swing": {
+            "type": "object",
+            "properties": {
+              "body": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "boolean"
+              },
+              "top": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 86400
+              },
+              "t": {
+                "minItems": 2,
+                "maxItems": 240,
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 86400
+                }
+              },
+              "poses": {
+                "minItems": 2,
+                "maxItems": 240,
+                "type": "array",
+                "items": {
+                  "minItems": 24,
+                  "maxItems": 24,
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "required": [
+              "body",
+              "path",
+              "top",
+              "t",
+              "poses"
+            ]
+          },
           "confidence": {
             "default": 1,
             "type": "number",

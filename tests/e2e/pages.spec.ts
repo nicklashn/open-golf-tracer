@@ -30,11 +30,11 @@ test('danish locale', async ({ page, context }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Projekter');
 });
 
-test('a Danish browser gets Danish on the first visit', async ({ browser }) => {
+test('the first visit is in English, also in a Danish browser', async ({ browser }) => {
   const context = await browser.newContext({ locale: 'da-DK' });
   const page = await context.newPage();
   await page.goto('/app');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Projekter');
-  await expect(page.getByRole('link', { name: 'Mine videoer' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Projects');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await context.close();
 });

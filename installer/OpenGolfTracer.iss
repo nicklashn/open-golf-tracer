@@ -36,7 +36,9 @@ Compression=lzma2/max
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
 CloseApplications=yes
-ShowLanguageDialog=auto
+; English everywhere; /LANG=da still gives the Danish wizard.
+LanguageDetectionMethod=none
+ShowLanguageDialog=no
 
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"

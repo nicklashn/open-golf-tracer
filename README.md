@@ -29,13 +29,15 @@ On **macOS or Linux** you [run it from source](docs/install.md).
 ## What you get
 
 - **Automatic tracer** in six styles, or make your own.
+- **Look at the swing** (beta): your body and the path of your hands, position by position, next to
+  another of your own swings. It can be drawn in the video too.
 - **Shot numbers:** carry, height, ball speed and launch. They are estimates; type in the carry you
   know, and the rest is fitted to it.
 - **Hole map and distance** from the video's GPS.
 - **A whole round in one go:** pick your clips and get one YouTube video, a highlight short or one
   short per shot.
 - **A real editor:** cut, slow motion, text, stat cards, music, and formats from 16:9 to 9:16.
-- HDR and sound are kept. English and Danish.
+- HDR and sound are kept. English, with Danish as a choice.
 
 [All features](docs/features.md) · [Command line](docs/command-line.md)
 

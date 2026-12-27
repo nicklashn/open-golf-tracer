@@ -5,15 +5,17 @@ const API = process.env.API_URL ?? 'http://127.0.0.1:8000';
 const isDev = process.env.NODE_ENV !== 'production';
 
 // Content Security Policy: same-origin everything; media may come from the API host directly
-// when MEDIA_BASE_URL points there. 'unsafe-eval' only in dev (React refresh).
+// when MEDIA_BASE_URL points there. 'unsafe-eval' only in dev (React refresh);
+// 'wasm-unsafe-eval' lets the pose model for "Look at the swing" run (WebAssembly, no JavaScript eval).
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   // Map tiles for "measure on the map": OpenStreetMap and Esri satellite imagery.
   "img-src 'self' data: blob: https://tile.openstreetmap.org https://server.arcgisonline.com",
   "media-src 'self' blob:",
   "font-src 'self' data:",
+  // Only this app: it also keeps MediaPipe ("Look at the swing") from sending Google usage figures.
   `connect-src 'self'${isDev ? ' ws: wss:' : ''}`,
   "worker-src 'self' blob:",
   "frame-ancestors 'none'",

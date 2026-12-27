@@ -9,6 +9,7 @@ import type { Locale } from './i18n';
 import { drawLayer, placeLayer, placementBounds, type LayerEnv } from './layers';
 import { Painter, type ImageData8 } from './painter';
 import { hasRollLine, renderRollLine, rollGeometry, rollLineBounds, type RollGeometry } from './rollLine';
+import { drawSwing, hasSwing, swingBounds, type ShotSwing } from './swing';
 import { geometry, renderTracer, shotKey, sourcePath, tracerBounds, type Affine, type Geometry } from './tracer';
 import { Surface, type Rect } from './vector';
 
@@ -71,6 +72,19 @@ export function shotsOnScreen(oc: Pick<OverlayContext, 'project' | 'width'>, t: 
     out.push({ shot, s, tf: st.tf, sourceTime: st.sourceTime });
   }
   return out.sort((a, b) => a.shot.impactTime - b.shot.impactTime);
+}
+
+/** Swings switched on for the clip on screen. They have their own switches, so a hidden tracer does not hide them. */
+function swingsOnScreen(
+  oc: Pick<OverlayContext, 'project' | 'width'>,
+  t: number,
+): { swing: ShotSwing; media: Project['media'][string]; tf: Affine; s: number }[] {
+  if (!oc.project.shots.some(hasSwing)) return [];
+  const st = screenTransform(oc, t);
+  if (!st) return [];
+  return oc.project.shots
+    .filter((shot) => shot.mediaId === st.mediaId && hasSwing(shot))
+    .map((shot) => ({ swing: shot.swing!, media: oc.project.media[st.mediaId], tf: st.tf, s: st.sourceTime }));
 }
 
 const geomCache = new Map<string, Geometry | null>();
@@ -161,6 +175,8 @@ export function layerEnv(oc: OverlayContext, t: number): LayerEnv {
 /** Draws the complete overlay for timeline time t. The caller clears the surface first. */
 export function renderOverlay(surface: Surface, oc: OverlayContext, t: number): Rect | null {
   const size = { width: oc.width, height: oc.height };
+  const p = new Painter(surface);
+  for (const it of swingsOnScreen(oc, t)) drawSwing(p, it.swing, it.media, it.tf, it.s);
   for (const it of shotsOnScreen(oc, t)) {
     // Putts are never traced; they may have a roll line on the green instead.
     if (it.shot.kind === 'putt') {
@@ -174,7 +190,6 @@ export function renderOverlay(surface: Surface, oc: OverlayContext, t: number): 
     const r = renderTracer(g, it.shot.style, it.s, size);
     if (r) surface.blitRGBA(r.x, r.y, r.w, r.h, r.data);
   }
-  const p = new Painter(surface);
   const env = layerEnv(oc, t);
   for (const layer of oc.project.layers) {
     if (oc.hiddenLayerIds?.has(layer.id)) continue;
@@ -203,6 +218,7 @@ function clamp(r: Rect | null, W: number, H: number): Rect | null {
 /** Conservative bounds of everything drawn at time t, without rasterising (exporter's overlay box). */
 export function frameBounds(oc: OverlayContext, t: number): Rect | null {
   let r: Rect | null = null;
+  for (const it of swingsOnScreen(oc, t)) r = union(r, swingBounds(it.swing, it.media, it.tf, it.s));
   for (const it of shotsOnScreen(oc, t)) {
     if (it.shot.kind === 'putt') {
       const rg = shotRollGeometry(oc.project, it.shot, it.tf);
