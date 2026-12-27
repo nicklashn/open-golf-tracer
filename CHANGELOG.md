@@ -8,7 +8,7 @@ changes under **Unreleased**.
 ## [Unreleased]
 
 ### Changed
-- Updated Next.js to 16 and all other npm and Python packages.
+- Updated Next.js to 16 and all other npm and Python packages. No known vulnerabilities in the npm packages (`npm audit`).
 - A video's GPS position is no longer sent to `maps.mail.ru` when the other OpenStreetMap servers are busy.
 
 ## [0.6.0] - 2026-10-18
