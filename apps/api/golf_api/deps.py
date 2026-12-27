@@ -3,7 +3,7 @@
 Open Golf Tracer is a single-user app that runs on your own PC, so there is no login. Every
 request acts as one internal "local user" row, which keeps the user_id foreign keys (projects,
 media, exports, ...) working. Only the local machine can reach the app by default (see
-README.md, "Use it from another device").
+docs/install.md, "Use it from another device").
 """
 from __future__ import annotations
 

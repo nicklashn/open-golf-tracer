@@ -96,7 +96,7 @@ next to the files (`assets/fonts/*-OFL.txt` and in `static/`).
   GPS, the position is sent to Overpass to find the course, the hole and the distance to the green –
   this can be turned off under **Settings → Privacy** ("Look courses up on OpenStreetMap") or with
   `GEO_LOOKUP=0`. The map ("Measure on map") asks OSM when you open it yourself. See
-  [privacy.md](privacy.md) and "What leaves your PC" in the README.
+  [privacy.md](privacy.md).
 
 ## 5. Other dependencies
 

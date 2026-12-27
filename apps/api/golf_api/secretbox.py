@@ -5,7 +5,7 @@ so a copy of data/open-golf-tracer.db on its own, a backup or another user on th
 them. Stored values carry a "dpapi:" prefix; plaintext from older versions still reads and is
 encrypted on the next start (`migrate`). On macOS/Linux there is no equivalent without extra
 dependencies, so the values stay plaintext and are protected only by the file permissions of the
-data folder (see README.md, "Security and privacy").
+data folder (see docs/privacy.md, "On your own PC").
 
 A value that can't be decrypted (the database was copied to another PC or Windows user) reads as
 "" - the key or sign-in simply has to be entered again.
