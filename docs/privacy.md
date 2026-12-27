@@ -6,7 +6,7 @@ Videos, projects and exports stay on your PC. These are the only things sent els
 
 | What | To | When |
 |---|---|---|
-| A video's GPS position | OpenStreetMap's public Overpass servers (`overpass-api.de`, `maps.mail.ru`, `overpass.kumi.systems`) | During each analysis of a video with GPS, to find the course, hole and distance to the green. Turn it off under **Settings → Privacy** ("Look courses up on OpenStreetMap") or with `GEO_LOOKUP=0` |
+| A video's GPS position | OpenStreetMap's public Overpass servers (`overpass-api.de`, `overpass.kumi.systems`) | During each analysis of a video with GPS, to find the course, hole and distance to the green. Turn it off under **Settings → Privacy** ("Look courses up on OpenStreetMap") or with `GEO_LOOKUP=0` |
 | The map position / your search text | Overpass and Nominatim (`nominatim.openstreetmap.org`) | When you open "Measure on the map" or search in it |
 | Map tiles for the area shown | `tile.openstreetmap.org`, satellite tiles from Esri (`server.arcgisonline.com`) | Loaded by your browser while the map is open |
 | A text summary of the round (project and course name, date, hole, club and distances per shot – never videos or file names) and your wish for the video | The AI provider you chose (OpenAI-compatible, Anthropic, ChatGPT; nothing with Ollama on your own PC) | Only with "Make a video for me" and an AI provider chosen. With still frames (`AI_VISION` / Settings → AI) a few frames from the green are sent too |

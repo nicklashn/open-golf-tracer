@@ -25,8 +25,7 @@ from .common import geo_lookup_enabled
 router = APIRouter(tags=["geo"])
 
 # Public Overpass servers are often busy (504 "Dispatcher"), so try several, twice.
-OVERPASS = ("https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-            "https://overpass.kumi.systems/api/interpreter")
+OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter")
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 USER_AGENT = "OpenGolfTracer/0.1 (+https://github.com/nicklashn/open-golf-tracer)"
 CACHE_DAYS = 30
