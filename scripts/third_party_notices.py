@@ -112,7 +112,8 @@ def model_section(root: Path) -> str:
             "to ONNX (models/rf-detr-large.onnx, weights unchanged). Licence: Apache-2.0. The upstream project has no NOTICE file.\n"
             "Full text: models/LICENSE-rf-detr\n\n"
             "Look at the swing: MediaPipe Pose Landmarker (full) and its web runtime @mediapipe/tasks-vision (Google,\n"
-            "https://github.com/google-ai-edge/mediapipe), both unchanged. Licence: Apache-2.0, the same text as below." + ("\n\n--- models/LICENSE-rf-detr ---\n" + lic if lic else ""))
+            "https://github.com/google-ai-edge/mediapipe), both unchanged. Licence: Apache-2.0, the same text as below."
+            + ("\n\n--- models/LICENSE-rf-detr ---\n" + lic if lic else ""))
 
 
 def fonts_section(root: Path) -> str:

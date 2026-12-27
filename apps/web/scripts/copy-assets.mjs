@@ -16,10 +16,11 @@ mkdirSync(resolve(pub, 'pose'), { recursive: true });
 const runtime = resolve(dirname(createRequire(import.meta.url).resolve('@mediapipe/tasks-vision')), 'wasm');
 for (const f of ['vision_wasm_internal.js', 'vision_wasm_internal.wasm']) cpSync(resolve(runtime, f), resolve(pub, 'pose', f));
 
-// Google's published file (Apache 2.0), pinned by its checksum. Kept in models/ between builds.
+// Google's published file (Apache 2.0), pinned by its checksum (float16/1 is an
+// older file of the same size). Kept in models/ between builds.
 const MODEL = {
   name: 'pose_landmarker_full.task',
-  url: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task',
+  url: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task',
   sha256: '4eaa5eb7a98365221087693fcc286334cf0858e2eb6e15b506aa4a7ecdcec4ad',
 };
 const sha = (data) => createHash('sha256').update(data).digest('hex');
