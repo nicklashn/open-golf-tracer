@@ -18,6 +18,10 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # The types follow the Node version the installer bundles (24, installer/versions.psd1).
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
 
   # requirements-lock.txt and requirements-dev-lock.txt pin every package with hashes; after a
   # Dependabot PR, run `npm run lock:py` if CI says the two lock files disagree.

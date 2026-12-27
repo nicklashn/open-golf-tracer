@@ -30,14 +30,12 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   devIndicators: false,
-  // Linting runs once for the whole monorepo (npm run lint), not again inside next build.
-  eslint: { ignoreDuringBuilds: true },
   transpilePackages: ['@golf/schema', '@golf/physics', '@golf/render', '@golf/compose'],
   // proxyTimeout: the API proxy otherwise cuts requests at 30 s, and validating a big upload
   // (ffprobe on a just-written file, which antivirus may scan first) can take longer.
-  // middlewareClientMaxBodySize: src/middleware.ts sees the upload chunks (8 MB by default) when the
+  // proxyClientMaxBodySize: src/proxy.ts sees the upload chunks (10 MB by default) when the
   // API runs on another port; above this Next would cut the body short.
-  experimental: { optimizePackageImports: ['lucide-react'], proxyTimeout: 600_000, middlewareClientMaxBodySize: '64mb' },
+  experimental: { optimizePackageImports: ['lucide-react'], proxyTimeout: 600_000, proxyClientMaxBodySize: '64mb' },
   // The app lives under /app; the old account page is now Settings.
   async redirects() {
     return [
