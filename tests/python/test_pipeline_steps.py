@@ -169,6 +169,22 @@ def test_the_track_decode_feeds_the_motion_scan_unchanged(clip):
     assert np.array_equal(a.t, b.t) and np.array_equal(a.frac, b.frac) and np.array_equal(a.sharp, b.sharp)
 
 
+@pytest.mark.parametrize(("golfer", "method", "visible"), [
+    (False, "ball gone", False),            # the ball is taken out of the hole across the green
+    (True, "ball gone", True),              # somebody stood over it: shown, with a guessed flight
+    (False, "ball gone + sound", True),     # it was struck
+])
+def test_a_ball_picked_up_far_away_is_not_a_shot(golfer, method, visible):
+    from shottracer.physics import default_flight
+    from shottracer.track import Candidates
+
+    z = np.zeros(1)
+    sh = pipeline.ShotAnalysis(Impact(4.0, 120, method, 0.5), None, None, default_flight((160, 150), 160, 90, 320, 30), (160, 150), 1.0,
+                               (320, 180), 30, 3.0, Candidates(z.astype(int), z, z, z, z), None, golfer=golfer)
+    info = SimpleNamespace(width=320, height=180, fps=30.0, duration=12.0, frame_count=360)
+    assert pipeline._shot_doc(info, sh, 0, pipeline.Options())["visible"] is visible   # type: ignore[arg-type]
+
+
 @pytest.mark.parametrize(("golfer", "method", "rms", "visible"), [
     (False, "sound", 12.0, False),          # a click while filming the empty course: no shot
     (True, "sound", 12.0, True),            # somebody was there: shown, with a doubt

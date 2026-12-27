@@ -466,6 +466,10 @@ def _shot_doc(info: VideoInfo, sh: ShotAnalysis, n: int, opt: Options) -> dict:
         # A click was heard while nobody was in the picture (a look around the course): no ball was
         # seen leaving, and what was followed does not fly like one. Hidden.
         visible = False
+    if visible and not sh.golfer and sh.track is None and "sound" not in sh.impact.method:
+        # A ball disappeared far from the camera, nothing was heard and nothing flew: picked up, or
+        # taken out of the hole. Hidden.
+        visible = False
     if conf < 0.6 and not any(c == "low_confidence" for c, _ in codes):
         codes.insert(0, ("low_confidence", ""))
     plist = [round(float(x), 6) for x in params]

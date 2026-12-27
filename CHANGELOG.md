@@ -23,6 +23,7 @@ changes under **Unreleased**.
 - Dialogs, menus and tooltips were white in the dark theme.
 - A sound while filming the empty course could become a shot. With nobody in the picture, no ball seen leaving and a
   path that does not fly like a ball, it is now hidden (it can still be shown by hand).
+- Taking the ball out of the hole across the green could become a full shot. It is now hidden.
 - What first shows up more than a second after the strike is no longer taken for the ball (it once followed the
   golfer's hair as they walked up to the camera).
 - Enter on a button inside a shot's row jumped to the shot instead of pressing the button.
