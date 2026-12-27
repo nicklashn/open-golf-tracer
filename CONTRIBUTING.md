@@ -25,7 +25,7 @@ npx playwright test  # parity + e2e (needs the app running on :3000)
 Python tests: `.venv/Scripts/python -m pytest` (slow tests with real video decoding: `-m slow`).
 Put your own test videos in `videos/` – they are not committed.
 
-How the parts fit together: [docs/architecture.md](docs/architecture.md) (in Danish for now).
+How the parts fit together: [docs/architecture.md](docs/architecture.md).
 
 ## Python packages
 

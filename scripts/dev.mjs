@@ -74,15 +74,13 @@ function openUrl(url) {
 if (single) {
   const running = await findRunning(dataDir, { api: apiPort, web: webPort });
   if (running) {
-    console.log(`\n  Open Golf Tracer is already running at http://localhost:${running.web} - opening it in the browser.`);
-    console.log(`  Open Golf Tracer kører allerede på http://localhost:${running.web} - den åbnes i browseren.\n`);
+    console.log(`\n  Open Golf Tracer is already running at http://localhost:${running.web} - opening it in the browser.\n`);
     openUrl(`http://localhost:${running.web}`);
     process.exit(0);
   }
   const ports = await choosePorts({ api: apiPort, web: webPort, apiFixed: !!process.env.API_PORT, webFixed: !!process.env.WEB_PORT, host });
   for (const m of ports.moved) {
     console.log(`  Port ${m.from} is used by another program, so Open Golf Tracer uses port ${m.to} instead.`);
-    console.log(`  Port ${m.from} bruges af et andet program, så Open Golf Tracer bruger port ${m.to} i stedet.`);
   }
   ({ api: apiPort, web: webPort } = ports);
 }
@@ -91,8 +89,7 @@ for (const [port, name, skip] of [
   [webPort, 'WEB_PORT', args.has('--no-web')],
 ]) {
   if (skip || !(await answers(port))) continue;
-  console.error(`\n  Port ${port} is already in use - is Open Golf Tracer already running? Close it, or start with ${name}=<another port>.`);
-  console.error(`  Port ${port} er allerede i brug - kører Open Golf Tracer allerede? Luk den, eller start med ${name}=<en anden port>.\n`);
+  console.error(`\n  Port ${port} is already in use - is Open Golf Tracer already running? Close it, or start with ${name}=<another port>.\n`);
   process.exit(1);
 }
 const apiUrl = `http://127.0.0.1:${apiPort}`;
@@ -189,8 +186,7 @@ run('api', py, ['-m', 'uvicorn', 'golf_api.main:app', '--host', '127.0.0.1', '--
   onLine: (l) => {
     const i = l.indexOf(NEWER_DATA);
     if (i < 0 || stopping) return;
-    console.error('\n  \x1b[31m\x1b[1mOpen Golf Tracer kan ikke åbne dine data / cannot open your data\x1b[0m');
-    console.error('  Dataene er fra en nyere version af Open Golf Tracer – installer den nyeste version.');
+    console.error('\n  \x1b[31m\x1b[1mOpen Golf Tracer cannot open your data\x1b[0m');
     console.error('  The data is from a newer version of Open Golf Tracer – install the newest version.');
     console.error(`  ${l.slice(i + NEWER_DATA.length)}\n`);
     logFile.write('launcher', `The data is from a newer version of Open Golf Tracer: ${l.slice(i + NEWER_DATA.length)}`);

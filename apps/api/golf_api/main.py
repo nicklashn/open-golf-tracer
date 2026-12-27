@@ -160,7 +160,7 @@ async def lifespan(app: FastAPI):
     try:
         secretbox.migrate()
     except Exception:  # the app works with plaintext as before
-        log.exception("kunne ikke kryptere gemte nøgler")
+        log.exception("could not encrypt the stored keys")
 
     async def housekeeping():
         while True:

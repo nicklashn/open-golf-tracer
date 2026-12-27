@@ -13,6 +13,11 @@ changes under **Unreleased**.
   *Show in the video* draws it in the exported video too. It shows and does not judge, and it runs on
   your PC.
 
+### Changed
+- The app and the installer start in English for everyone. Danish can still be chosen in the menu; a choice already
+  made is kept.
+- `docs/architecture.md` is now in English.
+
 ## [0.6.1] - 2026-12-27
 
 ### Changed

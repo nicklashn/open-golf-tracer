@@ -35,4 +35,4 @@
 - **Performance:** Gentle, Balanced or Max, or **Optimise** to measure what this PC can safely run
   (detector sessions, analyses at once, within 80 % of the graphics memory); out-of-memory errors step it down.
 - **Settings:** language, units, theme and a data export of all your projects. Every feature is free.
-- English and Danish, light and dark theme, keyboard shortcuts (`?` in the editor), WCAG AA.
+- English, with Danish as a choice in the menu, light and dark theme, keyboard shortcuts (`?` in the editor), WCAG AA.

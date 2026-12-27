@@ -37,7 +37,7 @@ On **macOS or Linux** you [run it from source](docs/install.md).
 - **A whole round in one go:** pick your clips and get one YouTube video, a highlight short or one
   short per shot.
 - **A real editor:** cut, slow motion, text, stat cards, music, and formats from 16:9 to 9:16.
-- HDR and sound are kept. English and Danish.
+- HDR and sound are kept. English, with Danish as a choice.
 
 [All features](docs/features.md) · [Command line](docs/command-line.md)
 
