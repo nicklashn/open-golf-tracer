@@ -190,7 +190,8 @@ changes under **Unreleased**.
 - First Windows installer for non-technical users: per-user install, no admin rights, English and
   Danish wizard, `data\` kept across updates.
 
-[Unreleased]: https://github.com/nicklashn/open-golf-tracer/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/nicklashn/open-golf-tracer/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/nicklashn/open-golf-tracer/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/nicklashn/open-golf-tracer/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/nicklashn/open-golf-tracer/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/nicklashn/open-golf-tracer/compare/v0.5.4...v0.6.0
