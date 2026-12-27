@@ -11,10 +11,13 @@ Videos, projects and exports stay on your PC. These are the only things sent els
 | Map tiles for the area shown | `tile.openstreetmap.org`, satellite tiles from Esri (`server.arcgisonline.com`) | Loaded by your browser while the map is open |
 | A text summary of the round (project and course name, date, hole, club and distances per shot – never videos or file names) and your wish for the video | The AI provider you chose (OpenAI-compatible, Anthropic, ChatGPT; nothing with Ollama on your own PC) | Only with "Make a video for me" and an AI provider chosen. With still frames (`AI_VISION` / Settings → AI) a few frames from the green are sent too |
 | Sign-in and token refresh | OpenAI (`auth.openai.com`, `api.openai.com`) | Only with "ChatGPT (your plan)". The tokens stay on the server |
+| A download of the pose model for "Look at the swing" | Google (`storage.googleapis.com`) | Once, when you build from source. The Windows installer includes it |
 | A download of the ball-detection model | GitHub (this repository's releases) | Once, if `models/` doesn't have it yet |
 | The app's version (in the `User-Agent`) when asking for the newest release | GitHub (`api.github.com`) | At most once a day, from the API (not your browser). Turn it off under **Settings → About** ("Check for new versions"), see below |
 
-There is no telemetry (Next.js and Hugging Face telemetry are switched off).
+There is no telemetry (Next.js and Hugging Face telemetry are switched off). The MediaPipe package behind
+*Look at the swing* tries to send Google usage figures (never video) and has no switch for it; the app's
+Content Security Policy (`connect-src 'self'`) stops the browser from sending them.
 
 ## Details
 

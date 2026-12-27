@@ -7,6 +7,12 @@ changes under **Unreleased**.
 
 ## [Unreleased]
 
+### Added
+- **Look at the swing** (beta): your body and the path of your hands on the shot's own video, stepped
+  through eight positions from address to finish, in slow motion, and next to another of your shots.
+  *Show in the video* draws it in the exported video too. It shows and does not judge, and it runs on
+  your PC.
+
 ## [0.6.1] - 2026-12-27
 
 ### Changed

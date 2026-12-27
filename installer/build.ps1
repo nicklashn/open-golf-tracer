@@ -179,6 +179,11 @@ foreach ($p in 'apps\web\.next\standalone\apps\web\server.js', 'apps\exporter\di
   if (-not (Test-Path (Join-Path $stage $p))) { throw "The build did not make $p" }
 }
 Remove-Tree (Join-Path $stage 'apps\web\.next\cache')
+# The pose model is served from the standalone build; its two sources are only needed while building.
+$pose = 'apps\web\.next\standalone\apps\web\public\pose\pose_landmarker_full.task'
+if (-not (Test-Path (Join-Path $stage $pose))) { throw "The build did not make $pose" }
+Remove-Tree (Join-Path $stage 'apps\web\public\pose')
+Remove-Item (Join-Path $stage 'models\pose_landmarker_full.task')
 # npm links the workspaces into node_modules\@golf with junctions, which Inno Setup packs as copies.
 # Everything of theirs is bundled into the builds, so the links would only take up space.
 Remove-Tree (Join-Path $stage 'node_modules\@golf')

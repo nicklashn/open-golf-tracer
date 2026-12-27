@@ -29,6 +29,8 @@ On **macOS or Linux** you [run it from source](docs/install.md).
 ## What you get
 
 - **Automatic tracer** in six styles, or make your own.
+- **Look at the swing** (beta): your body and the path of your hands, position by position, next to
+  another of your own swings. It can be drawn in the video too.
 - **Shot numbers:** carry, height, ball speed and launch. They are estimates; type in the carry you
   know, and the rest is fitted to it.
 - **Hole map and distance** from the video's GPS.

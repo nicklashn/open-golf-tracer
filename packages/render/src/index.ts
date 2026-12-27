@@ -4,6 +4,7 @@ export * from './text';
 export * from './painter';
 export * from './tracer';
 export * from './rollLine';
+export * from './swing';
 export * from './anim';
 export * from './fonts';
 export * from './i18n';

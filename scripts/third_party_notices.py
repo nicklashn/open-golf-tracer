@@ -110,7 +110,9 @@ def model_section(root: Path) -> str:
     lic = _read(root / "models/LICENSE-rf-detr") or _read(ROOT / "models/LICENSE-rf-detr")
     return ("Ball detector: RF-DETR Large (Roboflow, https://github.com/roboflow/rf-detr), COCO-pretrained weights exported\n"
             "to ONNX (models/rf-detr-large.onnx, weights unchanged). Licence: Apache-2.0. The upstream project has no NOTICE file.\n"
-            "Full text: models/LICENSE-rf-detr" + ("\n\n--- models/LICENSE-rf-detr ---\n" + lic if lic else ""))
+            "Full text: models/LICENSE-rf-detr\n\n"
+            "Look at the swing: MediaPipe Pose Landmarker (full) and its web runtime @mediapipe/tasks-vision (Google,\n"
+            "https://github.com/google-ai-edge/mediapipe), both unchanged. Licence: Apache-2.0, the same text as below." + ("\n\n--- models/LICENSE-rf-detr ---\n" + lic if lic else ""))
 
 
 def fonts_section(root: Path) -> str:

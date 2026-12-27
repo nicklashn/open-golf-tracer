@@ -5,6 +5,10 @@
 - **Tracer editing:** drag the start, apex and landing; set club, carry, curve, flight time and timing.
   The physics refits in under 16 ms. Six styles + your own presets; the default looks like modern
   shot tracer clips (soft start, red to gold).
+- **Look at the swing (beta):** the golfer's body and the path of the hands on the shot's own video, stepped
+  through eight positions (address to finish), down to a tenth of the speed, beside another of your shots.
+  Tempo is an estimate. *Show in the video* draws it in the export too. Works best with the whole body in
+  the picture. It gives no advice: one camera is too rough for that.
 - **Hole and course from GPS:** the video's location is looked up in OpenStreetMap – course, hole, par
   and distance to the green. The distance keeps the estimate realistic (an approach shot can't become 250 m).
 - **Measure on map:** the tee is taken from the video's GPS and the landing is suggested along the hole;

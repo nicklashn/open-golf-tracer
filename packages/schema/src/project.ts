@@ -162,6 +162,19 @@ export const Shot = z.object({
    *  from when the golfer stands set up at address, until someone walks toward the camera, enters
    *  from the edge or the camera is moved. Generated videos cut inside it. Absent in older projects. */
   clean: z.object({ from: seconds, to: seconds }).optional(),
+  /** The golfer's swing drawn on the video ("Look at the swing"): from address to finish, in
+   *  source-video seconds. A pose is 12 joints (x, y) as fractions of the source frame, in the order of
+   *  `SWING_JOINTS` (packages/render/src/swing.ts). Absent until the user puts the swing in the video. */
+  swing: z
+    .object({
+      body: z.boolean(),
+      path: z.boolean(),
+      /** When the club is at the top: the hands' path changes colour there. */
+      top: seconds,
+      t: seconds.array().min(2).max(240),
+      poses: finite.array().length(24).array().min(2).max(240),
+    })
+    .optional(),
   confidence: unit.default(1),
   warnings: z.array(ShotWarning).default([]),
   camera: z.object({ cx: finite, cy: finite }),

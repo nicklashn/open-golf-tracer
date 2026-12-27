@@ -169,6 +169,14 @@ export function setPuttLine(id: string, line: boolean) {
   });
 }
 
+/** Puts the swing in the video, or takes it out (null). */
+export function setSwing(id: string, swing: Shot['swing'] | null) {
+  updateShot('Swing', id, (s) => {
+    if (swing) s.swing = swing;
+    else delete s.swing;
+  });
+}
+
 /** What a look by the user settles: every doubt, but not how the shot came to be ('manual'). */
 const KEEP_ON_REVIEW: ReadonlySet<WarningCode> = new Set(['manual']);
 /** A flight fixed by hand answers the doubts about the path; how many putts there were is another question. */

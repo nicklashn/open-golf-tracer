@@ -5,7 +5,7 @@ import { sampleVideo, skipOnboarding } from './helpers';
 test.describe.configure({ mode: 'serial' });
 
 test('open app → upload → analysis → fix tracer → add text → export → download', async ({ page }) => {
-  test.setTimeout(6 * 60_000);
+  test.setTimeout(8 * 60_000);
 
   // No sign-up: the app opens straight away.
   await page.goto('/app');
@@ -23,6 +23,14 @@ test('open app → upload → analysis → fix tracer → add text → export �
   await expect(shot).toBeVisible({ timeout: 180_000 });
   await shot.click();
   await expect(page.getByTestId('shot-inspector')).toBeVisible();
+
+  // "Look at the swing": the pose model is served by the app itself and runs under its security policy.
+  // The drawn golfer may or may not pass for a person, but the model must start and give an answer.
+  await page.getByRole('button', { name: 'Look at the swing' }).click();
+  const swing = page.getByRole('dialog');
+  await expect(swing.getByRole('status')).toHaveCount(0, { timeout: 150_000 });
+  await expect(swing.getByText(/could not be started|could not be read/)).toHaveCount(0);
+  await page.keyboard.press('Escape');
 
   // Drag the landing handle: the flight refits and the change is saved and undoable.
   const landing = page.getByTestId('handle-landing');

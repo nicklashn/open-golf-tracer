@@ -48,6 +48,15 @@ model is plugged in with `GOLF_DETECTOR=<module>:<class>`. The in-flight trackin
 tests on YOLO), install it with `pip install -r requirements-yolo.txt`. It is AGPL-3.0, so it does
 not belong in an install that is passed on under MIT terms.
 
+### The pose model (MediaPipe, Apache 2.0)
+
+*Look at the swing* follows the body with Google's **MediaPipe Pose Landmarker (full)** and its web
+runtime `@mediapipe/tasks-vision`. Code and weights are Apache 2.0. The model file is not in the
+repository: `apps/web/scripts/copy-assets.mjs` fetches it from Google at build time, checks its
+SHA-256 and puts it next to the web app, which serves it itself. The Windows installer includes it.
+No swing data from tour players is included or compared with; the known datasets (such as GolfDB) are
+licensed for non-commercial use only and do not fit the MIT licence.
+
 ## 2. FFmpeg
 
 FFmpeg itself is LGPL-2.1+, but the common builds (Gyan, BtbN, Homebrew, apt) are built with
@@ -108,6 +117,7 @@ next to the files (`assets/fonts/*-OFL.txt` and in `static/`).
 | opentype.js, @napi-rs/canvas, esbuild, tsx | MIT |
 | FastAPI, Starlette, Pydantic, SQLAlchemy, Alembic, uvicorn, httpx, jsonschema | MIT / BSD |
 | NumPy, SciPy, numba | BSD |
+| @mediapipe/tasks-vision | Apache 2.0 |
 | ONNX Runtime (onnxruntime / onnxruntime-directml) | MIT |
 | PyTorch (only the optional `requirements-torch.txt`) | BSD |
 | OpenCV (opencv-python-headless) | Apache 2.0 |

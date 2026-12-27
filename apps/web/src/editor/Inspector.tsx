@@ -17,6 +17,7 @@ import {
   LockOpen,
   Map as MapIcon,
   Maximize2,
+  PersonStanding,
   Minus,
   PenLine,
   Plus,
@@ -60,6 +61,7 @@ import { useI18n } from '@/lib/i18n/client';
 import { cn } from '@/lib/cn';
 import { placeTitle } from './course';
 import { MapDialog } from './MapDialog';
+import { SwingDialog } from './SwingDialog';
 import * as ops from './ops';
 import { shotList, shotName } from './shotGroups';
 import { useEditor, useLiveDoc } from './store';
@@ -237,6 +239,7 @@ const ShotInspector = memo(function ShotInspector({ shot, onRetrack }: { shot: S
   const style = shot.style;
   const setStyle = (p: Partial<TracerStyle>, key?: string) => ops.setShotStyle(shot.id, { ...p, preset: 'custom' }, key);
   const [mapOpen, setMapOpen] = useState(false);
+  const [swingOpen, setSwingOpen] = useState(false);
   const place = useEditor((s) => s.doc.media[shot.mediaId]?.place ?? null);
   // Handles the preview cannot show (outside the picture or the 9:16 crop).
   const crop = useEditor((s) => s.doc.format);
@@ -345,6 +348,12 @@ const ShotInspector = memo(function ShotInspector({ shot, onRetrack }: { shot: S
             <ScanSearch />
             {t.shots.retrack}
           </Button>
+          {shot.kind !== 'putt' ? (
+            <Button size="sm" variant="ghost" onClick={() => setSwingOpen(true)}>
+              <PersonStanding />
+              {t.swing.open}
+            </Button>
+          ) : null}
           <Button size="sm" variant="ghost" className="text-accent-fg" onClick={() => ops.deleteShot(shot.id)}>
             <Trash2 />
             {t.shots.delete}
@@ -381,6 +390,7 @@ const ShotInspector = memo(function ShotInspector({ shot, onRetrack }: { shot: S
           </Button>
           <p className="text-[12px] text-fg-muted">{shot.geo ? `${t.map.measured}: ${Math.round(shot.constraints.carry ?? 0)} m` : t.map.openHint}</p>
         </div>
+        {swingOpen ? <SwingDialog shot={shot} open={swingOpen} onOpenChange={setSwingOpen} /> : null}
         {mapOpen ? <MapDialog shot={shot} open={mapOpen} onOpenChange={setMapOpen} /> : null}
         <div className="flex items-center gap-2">
           <NumberField
